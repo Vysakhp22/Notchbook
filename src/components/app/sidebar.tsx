@@ -1,3 +1,4 @@
+import { LIBRARY_COPY } from "@/lib/library-copy";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Collection, Tag } from "@/domain/schemas";
@@ -15,8 +16,10 @@ export type SidebarProps = {
   onNavigate?: () => void;
 };
 
+const primaryTagCount = 4;
+
 const nav = [
-  { href: ROUTES.app, text: "All items", view: undefined },
+  { href: ROUTES.app, text: LIBRARY_COPY.allItems, view: undefined },
   { href: ROUTES.favorites, text: LABELS.favorites, view: "favorites" },
   { href: ROUTES.recent, text: LABELS.recent, view: "recent" },
 ] as const;
@@ -72,6 +75,18 @@ export function Sidebar({
   tags,
   onNavigate,
 }: SidebarProps) {
+  const [primaryTags, additionalTags] = [
+    tags.slice(0, primaryTagCount),
+    tags.slice(primaryTagCount),
+  ];
+  const tagLink = (tag: Tag) => (
+    <TagChip
+      key={tag.id}
+      tag={tag}
+      active={path === ROUTES.tag(tag.id)}
+      onNavigate={onNavigate}
+    />
+  );
   const navItem = (href: string, text: string, active: boolean) => (
     <Link
       key={href}
@@ -88,8 +103,8 @@ export function Sidebar({
   return (
     <aside className="grid content-start gap-8 px-6 py-8">
       <Logo href={ROUTES.app} />
-      <nav aria-label="Workspace" className="grid gap-8">
-        <NavSection title="Workspace">
+      <nav aria-label={LIBRARY_COPY.workspace} className="grid gap-8">
+        <NavSection title={LIBRARY_COPY.workspace}>
           {nav.map((item) =>
             navItem(
               item.href,
@@ -98,7 +113,7 @@ export function Sidebar({
             ),
           )}
         </NavSection>
-        <NavSection title="Collections">
+        <NavSection title={LIBRARY_COPY.collections}>
           {collections.map((collection) =>
             navItem(
               ROUTES.collection(collection.id),
@@ -107,23 +122,29 @@ export function Sidebar({
             ),
           )}
         </NavSection>
-        <NavSection title="Tags">
-          <div className="mt-1 flex flex-wrap gap-2">
-            {tags.map((tag) => (
-              <TagChip
-                key={tag.id}
-                tag={tag}
-                active={path === ROUTES.tag(tag.id)}
-                onNavigate={onNavigate}
-              />
-            ))}
+        <NavSection title={LIBRARY_COPY.tags}>
+          <div className="mt-1 flex max-w-40 flex-wrap gap-2">
+            {primaryTags.map(tagLink)}
           </div>
+          {additionalTags.length > 0 && (
+            <details
+              className="text-small"
+              open={additionalTags.some((tag) => path === ROUTES.tag(tag.id))}
+            >
+              <summary className="w-fit cursor-pointer rounded-sm py-1 text-secondary hover:text-foreground">
+                {LIBRARY_COPY.moreTags}
+              </summary>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {additionalTags.map(tagLink)}
+              </div>
+            </details>
+          )}
         </NavSection>
       </nav>
       <div className="flex items-center justify-between gap-2">
         <div>
-          <p className="text-small text-secondary">Demo workspace</p>
-          <p className="text-label text-muted">Stored in this browser</p>
+          <p className="text-small text-secondary">{LIBRARY_COPY.demo}</p>
+          <p className="text-label text-muted">{LIBRARY_COPY.storage}</p>
         </div>
         <ThemeToggle />
       </div>

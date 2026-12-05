@@ -1,6 +1,8 @@
 "use client";
 
+import { LIBRARY_COPY } from "@/lib/library-copy";
 import { useState } from "react";
+import { ITEM_REGISTRY } from "@/domain/registry";
 import { LABELS, PRODUCT, ROUTES } from "@/lib/constants";
 import { FilterChips, type TypeFilter } from "./filter-chips";
 import { AddItemButton, LibraryFrame } from "./library-frame";
@@ -37,7 +39,7 @@ export function Home({ view }: { view?: HomeView }) {
       <div className="grid gap-4 sm:gap-6">
         <PageHeader
           title={title}
-          eyebrow="Your library"
+          eyebrow={LIBRARY_COPY.eyebrow}
           hideMobileEyebrow
           action={
             <div className="hidden lg:block">
@@ -45,7 +47,7 @@ export function Home({ view }: { view?: HomeView }) {
             </div>
           }
         />
-        <div className="grid min-w-0 gap-3">
+        <div className="grid min-w-0 gap-4 sm:gap-3">
           <SearchInput onOpen={openSearch} />
           <FilterChips
             value={filter}
@@ -55,7 +57,7 @@ export function Home({ view }: { view?: HomeView }) {
         </div>
         {showFavorites && (
           <LibraryGrid
-            title={view ? "Saved items" : LABELS.favorites}
+            title={view ? LIBRARY_COPY.savedItems : LABELS.favorites}
             items={favorites}
             viewAll={view ? undefined : ROUTES.favorites}
             preview={!view && filter === "all"}
@@ -63,7 +65,7 @@ export function Home({ view }: { view?: HomeView }) {
         )}
         {showRecent && (
           <LibraryGrid
-            title={view ? "Recent items" : LABELS.recent}
+            title={view ? LIBRARY_COPY.recentItems : LABELS.recent}
             items={recent}
             viewAll={view ? undefined : ROUTES.recent}
             preview={!view && filter === "all"}
@@ -73,15 +75,16 @@ export function Home({ view }: { view?: HomeView }) {
           <EmptyState
             title={
               filter === "all"
-                ? "Nothing saved here yet"
-                : "No items of this type"
+                ? LIBRARY_COPY.emptyTitle
+                : LIBRARY_COPY.filteredTitle
             }
             description={
               filter === "all"
-                ? "Add an item to start building your library."
-                : "Choose another type to see your saved items."
+                ? LIBRARY_COPY.emptyDescription
+                : LIBRARY_COPY.filteredDescription
             }
             action={filter === "all"}
+            icon={filter === "all" ? undefined : ITEM_REGISTRY[filter].icon}
           />
         )}
       </div>

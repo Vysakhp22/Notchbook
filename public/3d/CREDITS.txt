@@ -1,0 +1,3 @@
+The 3D feature icons are resized assets from Vijay Verma's open-source 3dicons v1 collection.
+Find the original Computer, Puzzle, File Text, Link, and Notebook assets at https://old.3dicons.co/.
+The collection is licensed under CC0 1.0 Universal at https://creativecommons.org/publicdomain/zero/1.0/.

@@ -1,25 +1,31 @@
 "use client";
 
+import { useHydrated } from "@/hooks/use-hydrated";
 import { Moon, Sun } from "lucide-react";
 import { ThemeProvider as Provider, useTheme } from "next-themes";
-import { type ReactNode, useSyncExternalStore } from "react";
+import { type ReactNode } from "react";
 
-const subscribe = () => () => {};
-
-export function ThemeProvider({ children }: { children: ReactNode }) {
+export function ThemeProvider({
+  children,
+  nonce,
+}: {
+  children: ReactNode;
+  nonce?: string;
+}) {
   return (
-    <Provider attribute="class" defaultTheme="dark" enableSystem={false}>
+    <Provider
+      attribute="class"
+      defaultTheme="dark"
+      enableSystem={false}
+      nonce={nonce}
+    >
       {children}
     </Provider>
   );
 }
 
 export function ThemeToggle() {
-  const mounted = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
+  const mounted = useHydrated();
   const { resolvedTheme, setTheme } = useTheme();
   const light = mounted && resolvedTheme === "light";
   const label = light ? "Switch to dark theme" : "Switch to light theme";

@@ -1,19 +1,5 @@
 import type { NextConfig } from "next";
-
-const development = process.env.NODE_ENV === "development";
-
-const policy = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${development ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
-  "font-src 'self'",
-  `connect-src 'self'${development ? " ws:" : ""}`,
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-].join("; ");
+import { contentSecurityPolicy } from "./src/lib/content-security";
 
 const config: NextConfig = {
   poweredByHeader: false,
@@ -22,7 +8,6 @@ const config: NextConfig = {
       {
         source: "/:path*",
         headers: [
-          { key: "Content-Security-Policy", value: policy },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           {
@@ -30,6 +15,12 @@ const config: NextConfig = {
             value:
               "camera=(), microphone=(), geolocation=(), clipboard-write=(self)",
           },
+        ],
+      },
+      {
+        source: "/:asset(icon.svg|opengraph-image|robots.txt|favicon.ico)",
+        headers: [
+          { key: "Content-Security-Policy", value: contentSecurityPolicy() },
         ],
       },
     ];

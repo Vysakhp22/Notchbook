@@ -1,5 +1,6 @@
 "use client";
 
+import { LIBRARY_COPY } from "@/lib/library-copy";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -50,7 +51,7 @@ export function LibraryFrame({
         href="#library"
         className="sr-only focus:not-sr-only focus:fixed focus:z-30 focus:m-3 focus:rounded-sm focus:bg-surface focus:p-3"
       >
-        Skip to library
+        {LIBRARY_COPY.skip}
       </a>
       <div className="hidden border-r border-border bg-sidebar lg:block">
         <Sidebar {...nav} />
@@ -68,7 +69,7 @@ export function LibraryFrame({
             {children}
           </main>
           <nav
-            aria-label="Mobile library"
+            aria-label={LIBRARY_COPY.mobileNavigation}
             className="mt-4 flex min-h-12 items-center justify-between rounded-lg border border-border bg-surface px-4 text-small sm:px-6 lg:hidden"
           >
             <Link
@@ -76,7 +77,7 @@ export function LibraryFrame({
               href={ROUTES.app}
               className="rounded-sm py-3 text-secondary aria-[current=page]:text-link"
             >
-              Home
+              {LIBRARY_COPY.home}
             </Link>
             <button
               type="button"
@@ -84,14 +85,14 @@ export function LibraryFrame({
               onClick={openSearch}
               className="rounded-sm py-3 text-secondary hover:text-foreground"
             >
-              Search
+              {LIBRARY_COPY.search}
             </button>
             <Link
               aria-current={view === "favorites" ? "page" : undefined}
               href={ROUTES.favorites}
               className="rounded-sm py-3 text-secondary aria-[current=page]:text-link"
             >
-              Saved
+              {LIBRARY_COPY.saved}
             </Link>
           </nav>
         </div>

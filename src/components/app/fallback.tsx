@@ -1,3 +1,4 @@
+import { FALLBACK_COPY } from "@/lib/library-copy";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,7 @@ export function Fallback({
         <div className="flex flex-wrap gap-3">
           {action}
           <Button asChild variant={action ? "secondary" : "primary"}>
-            <Link href={ROUTES.app}>Back to library</Link>
+            <Link href={ROUTES.app}>{FALLBACK_COPY.back}</Link>
           </Button>
         </div>
       </div>

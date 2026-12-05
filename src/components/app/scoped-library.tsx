@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useHydrated } from "@/hooks/use-hydrated";
+import { LIBRARY_COPY } from "@/lib/library-copy";
+import { useState } from "react";
 import { tagId } from "@/domain/item-details";
 import { AddItemButton, LibraryFrame } from "./library-frame";
 import { LibraryGrid } from "./library-grid";
@@ -9,8 +11,6 @@ import { FilterChips, type TypeFilter } from "./filter-chips";
 import { SearchInput } from "./search-input";
 import { useLibrary } from "./repository-provider";
 import { useOpenSearch } from "./search-provider";
-
-const subscribe = () => () => {};
 
 export function ScopedLibrary({
   id,
@@ -21,11 +21,7 @@ export function ScopedLibrary({
 }) {
   const [filter, setFilter] = useState<TypeFilter>("all");
   const { library } = useLibrary();
-  const mounted = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
+  const mounted = useHydrated();
   const openSearch = useOpenSearch();
   const isTag = scope === "tag";
   const entry = (isTag ? library.tags : library.collections).find(
@@ -47,11 +43,11 @@ export function ScopedLibrary({
             entry?.name ??
             (mounted
               ? isTag
-                ? "Tag not found"
-                : "Collection not found"
-              : "Library")
+                ? LIBRARY_COPY.tagMissing
+                : LIBRARY_COPY.collectionMissing
+              : LIBRARY_COPY.libraryTitle)
           }
-          eyebrow={isTag ? "Tag" : "Collection"}
+          eyebrow={isTag ? LIBRARY_COPY.tag : LIBRARY_COPY.collection}
           action={
             <div className="hidden lg:block">
               <AddItemButton />
@@ -63,15 +59,17 @@ export function ScopedLibrary({
           <FilterChips value={filter} onChange={setFilter} />
         </div>
         {items.length > 0 ? (
-          <LibraryGrid title="Saved items" items={items} />
+          <LibraryGrid title={LIBRARY_COPY.savedItems} items={items} />
         ) : (
           mounted && (
             <EmptyState
-              title={entry ? "No matching items" : "Nothing to show here"}
+              title={
+                entry ? LIBRARY_COPY.scopeEmpty : LIBRARY_COPY.scopeMissing
+              }
               description={
                 entry
-                  ? "Add an item or choose another item type."
-                  : "Use the library navigation to find your saved items."
+                  ? LIBRARY_COPY.scopeEmptyDescription
+                  : LIBRARY_COPY.scopeMissingDescription
               }
               action={Boolean(entry)}
             />

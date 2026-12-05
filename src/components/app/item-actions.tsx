@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { LIBRARY_COPY } from "@/lib/library-copy";
 import { LABELS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
@@ -59,10 +60,11 @@ export function FavoriteButton({
   favorite: boolean;
   onToggle: () => void;
 }) {
+  const label = favorite ? LIBRARY_COPY.saved : LIBRARY_COPY.save;
   return (
     <button
       type="button"
-      aria-label={`${favorite ? "Saved" : "Save"} to favorites: ${title}`}
+      aria-label={`${label} ${LIBRARY_COPY.favoriteLabel}: ${title}`}
       aria-pressed={favorite}
       onClick={onToggle}
       className={cn(
@@ -70,7 +72,7 @@ export function FavoriteButton({
         favorite ? "text-link" : "text-muted",
       )}
     >
-      {favorite ? "Saved" : "Save"}
+      {label}
     </button>
   );
 }

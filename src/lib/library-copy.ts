@@ -1,0 +1,83 @@
+import { LABELS, PRODUCT } from "./constants";
+
+export const LIBRARY_COPY = {
+  eyebrow: "Your library",
+  skip: "Skip to library",
+  workspace: "Workspace",
+  allItems: "All items",
+  collections: "Collections",
+  collection: "Collection",
+  tags: "Tags",
+  tag: "Tag",
+  savedItems: "Saved items",
+  recentItems: "Recent items",
+  mobileNavigation: "Mobile library",
+  openNavigation: "Open navigation",
+  drawerTitle: "Workspace navigation",
+  drawerDescription: "Browse your library, collections, and tags.",
+  home: "Home",
+  search: "Search",
+  saved: "Saved",
+  save: "Save",
+  demo: "Demo workspace",
+  storage: "Stored in this browser",
+  favoriteLabel: "to favorites",
+  copyUrl: "Copy URL",
+  copyText: "Copy text",
+  openSkill: "Open skill",
+  updated: "Updated",
+  moreTags: "More tags",
+  emptyTitle: "Nothing saved here yet",
+  emptyDescription: "Add an item to start building your library.",
+  filteredTitle: "No items of this type",
+  filteredDescription: "Choose another type to see your saved items.",
+  collectionMissing: "Collection not found",
+  tagMissing: "Tag not found",
+  libraryTitle: "Library",
+  scopeEmpty: "No matching items",
+  scopeMissing: "Nothing to show here",
+  scopeEmptyDescription: "Add an item or choose another item type.",
+  scopeMissingDescription:
+    "Use the library navigation to find your saved items.",
+} as const;
+
+export const SEARCH_COPY = {
+  mobilePrompt: `Search ${PRODUCT.name}...`,
+  shortcut: "Ctrl + K",
+  description:
+    "Find saved items by title, text, or tag. Use the arrow keys to move between results.",
+  results: "Search results",
+  failure: "Search could not load. Close and reopen it to retry.",
+  searching: "Searching...",
+  empty: "No results. Try another search or item type.",
+  instructions: "↑ ↓ Navigate · Enter Open",
+  closeKey: `Esc ${LABELS.close}`,
+} as const;
+
+export const FORM_COPY = {
+  newItem: "New item",
+  editItem: "Edit item",
+  add: "Add",
+  edit: "Edit",
+  saving: "Saving…",
+  saveChanges: "Save changes",
+  chooseCollection: "Choose a collection",
+  tagsExample: "e.g. docker, deployment",
+  saveError: "Your changes could not be saved. Try again.",
+  preview: "Preview",
+  previewExample: "Example preview",
+} as const;
+
+export const FALLBACK_COPY = {
+  libraryLoading: "Loading your library",
+  itemLoading: "Loading item",
+  formLoading: "Loading item form",
+  itemMissing: "Item not found",
+  unavailableItem: "This item is unavailable in your demo library.",
+  pageMissing: "Page not found",
+  unavailablePage: "This page may have moved or the address may have changed.",
+  errorTitle: "Something went wrong",
+  errorDescription: "Try loading the page again or return to your library.",
+  retry: "Try again",
+  back: "Back to library",
+} as const;
