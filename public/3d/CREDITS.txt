@@ -1,0 +1,4 @@
+The 3D feature icons are resized assets from Vijay Verma's open-source 3dicons v1 collection.
+Source: https://old.3dicons.co/
+License: CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
+The five original icon names are Computer, Puzzle, File Text, Link, and Notebook.
