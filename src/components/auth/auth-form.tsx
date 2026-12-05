@@ -1,5 +1,6 @@
 "use client";
 
+import { AUTH_COPY } from "@/lib/marketing-copy";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useState } from "react";
@@ -50,13 +51,13 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         <fieldset disabled={!hydrated} className="contents">
           <FormField
             id="auth-email"
-            label="Email"
+            label={AUTH_COPY.email}
             error={errors.email?.message}
           >
             <Input
               id="auth-email"
               type="email"
-              placeholder="you@example.com"
+              placeholder={AUTH_COPY.emailPlaceholder}
               autoComplete="email"
               {...fieldAccessibility("auth-email", errors.email?.message)}
               {...register("email")}
@@ -65,7 +66,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           {hasPassword && (
             <FormField
               id="auth-password"
-              label="Password"
+              label={AUTH_COPY.password}
               error={errors.password?.message}
             >
               <Input
@@ -77,8 +78,8 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
                 }
                 placeholder={
                   mode === "signup"
-                    ? "Create a password"
-                    : "Enter your password"
+                    ? AUTH_COPY.createPassword
+                    : AUTH_COPY.enterPassword
                 }
                 {...fieldAccessibility(
                   "auth-password",
@@ -93,7 +94,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
               href={ROUTES.forgot}
               className="justify-self-end rounded-sm py-1 text-small text-link hover:underline"
             >
-              Forgot password?
+              {AUTH_COPY.forgotPassword}
             </Link>
           )}
           <Button type="submit" className="mt-2 justify-self-center">
@@ -104,7 +105,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
       {hasPassword && (
         <div className="grid gap-2">
           <p className="text-label font-medium text-muted uppercase">
-            Or continue with
+            {AUTH_COPY.socialHeading}
           </p>
           {socialProviders.map((provider) => (
             <Button
@@ -112,11 +113,11 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
               variant="secondary"
               onClick={() =>
                 setFeedback(
-                  `Continue with ${provider} will be available when authentication is connected.`,
+                  `${AUTH_COPY.continueWith} ${provider} ${AUTH_COPY.authPending}`,
                 )
               }
             >
-              Continue with {provider}
+              {AUTH_COPY.continueWith} {provider}
             </Button>
           ))}
         </div>

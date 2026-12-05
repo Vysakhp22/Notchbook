@@ -41,4 +41,6 @@ test("opens search with the keyboard, filters live, and restores focus on Escape
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   await expect(trigger).toBeFocused();
+  await page.keyboard.press("Meta+k");
+  await expect(dialog.getByRole("combobox")).toBeFocused();
 });

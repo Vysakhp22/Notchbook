@@ -1,4 +1,4 @@
-import { BookOpen } from "lucide-react";
+import { BookOpen, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -45,14 +45,16 @@ export function EmptyState({
   title,
   description,
   action = false,
+  icon: Icon = BookOpen,
 }: {
   title: string;
   description: string;
   action?: boolean;
+  icon?: LucideIcon;
 }) {
   return (
     <div className="grid justify-items-center gap-3 rounded-lg border border-border bg-surface p-8 text-center sm:p-12">
-      <BookOpen className="size-6 text-link" aria-hidden="true" />
+      <Icon className="size-6 text-link" aria-hidden="true" />
       <h2 className="text-section font-semibold">{title}</h2>
       <p className="text-secondary">{description}</p>
       {action && (

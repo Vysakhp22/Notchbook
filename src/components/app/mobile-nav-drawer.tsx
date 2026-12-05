@@ -1,5 +1,6 @@
 "use client";
 
+import { LIBRARY_COPY } from "@/lib/library-copy";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -20,14 +21,20 @@ export function MobileNavDrawer(props: SidebarProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Open navigation">
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={LIBRARY_COPY.openNavigation}
+        >
           <Menu className="size-5" aria-hidden="true" />
         </Button>
       </DialogTrigger>
       <DialogContent className="inset-y-0 left-0 w-full max-w-sidebar-width overflow-auto rounded-none bg-sidebar p-0">
-        <DialogTitle className="sr-only">Workspace navigation</DialogTitle>
+        <DialogTitle className="sr-only">
+          {LIBRARY_COPY.drawerTitle}
+        </DialogTitle>
         <DialogDescription className="sr-only">
-          Browse your library, collections, and tags.
+          {LIBRARY_COPY.drawerDescription}
         </DialogDescription>
         <DialogClose asChild>
           <Button

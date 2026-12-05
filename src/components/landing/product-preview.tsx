@@ -1,5 +1,6 @@
 "use client";
 
+import { LANDING_COPY } from "@/lib/marketing-copy";
 import { useEffect, useState } from "react";
 import { KeyboardHint } from "@/components/app/search-input";
 import { Input } from "@/components/ui/fields";
@@ -34,7 +35,7 @@ export function ProductPreview() {
 
   return (
     <section
-      aria-label="Product preview"
+      aria-label={LANDING_COPY.preview}
       className="grid min-h-80 min-w-0 content-start gap-4 rounded-xl border border-ring bg-surface p-5 shadow-focus sm:p-6"
     >
       <div className="flex items-center justify-between gap-3">
@@ -49,7 +50,7 @@ export function ProductPreview() {
       <Input
         id="preview-query"
         type="search"
-        placeholder="Search deploy, docker, release..."
+        placeholder={LANDING_COPY.previewPlaceholder}
         value={query}
         className="border-ring"
         onChange={(event) => {
@@ -58,7 +59,7 @@ export function ProductPreview() {
         }}
       />
       {results.length ? (
-        <ul aria-label="Preview results" className="grid gap-4">
+        <ul aria-label={LANDING_COPY.previewResults} className="grid gap-4">
           {results.map((item, index) => (
             <li
               key={item.id}
@@ -78,7 +79,7 @@ export function ProductPreview() {
         </ul>
       ) : (
         <p role="status" className="text-secondary">
-          No matching sample items.
+          {LANDING_COPY.previewEmpty}
         </p>
       )}
     </section>

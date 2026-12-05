@@ -1,3 +1,4 @@
+import { LANDING_COPY } from "@/lib/marketing-copy";
 import { ImageResponse } from "next/og";
 import { PRODUCT } from "@/lib/constants";
 
@@ -40,7 +41,7 @@ export default function OpenGraphImage() {
       </div>
       <div style={{ fontSize: 78, fontWeight: 700 }}>{PRODUCT.tagline}</div>
       <div style={{ color: "#aab8cc", fontSize: 28 }}>
-        Commands, snippets, notes, links, and skills.
+        {LANDING_COPY.socialDescription}
       </div>
     </div>,
     size,

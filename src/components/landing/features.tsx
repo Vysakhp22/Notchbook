@@ -1,3 +1,4 @@
+import { LANDING_COPY } from "@/lib/marketing-copy";
 import Image from "next/image";
 import { ITEM_REGISTRY, ITEM_TYPES } from "@/domain/registry";
 import commandIcon from "../../../public/3d/command.png";
@@ -17,9 +18,7 @@ const icons = {
 export function Features() {
   return (
     <section id="use-cases" className="grid scroll-mt-6 gap-4">
-      <h2 className="text-section font-semibold">
-        Everything you save, one search away.
-      </h2>
+      <h2 className="text-section font-semibold">{LANDING_COPY.features}</h2>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {ITEM_TYPES.map((type) => (
           <section

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/validation";
 import { collections, items, tags } from "@/data/fixtures";
 import { getItemExcerpt, tagId } from "@/domain/item-details";
 import { ITEM_REGISTRY, type ItemType } from "@/domain/registry";
@@ -32,7 +32,7 @@ export interface ItemRepository {
 
 export const STORAGE_KEY = "notchbook:v1:items";
 const storageSchema = z.array(itemSchema);
-const initialSnapshot: ItemSnapshot = { items, collections, tags };
+const initialSnapshot = withItems(items);
 
 function withItems(current: readonly Item[]): ItemSnapshot {
   const known = new Map(tags.map((tag) => [tag.id, tag]));

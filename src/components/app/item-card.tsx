@@ -4,6 +4,7 @@ import Link from "next/link";
 import { getItemExcerpt, getItemQualifier } from "@/domain/item-details";
 import { ITEM_REGISTRY, STATUS_LABELS } from "@/domain/registry";
 import type { Item, SkillStatus } from "@/domain/schemas";
+import { LIBRARY_COPY } from "@/lib/library-copy";
 import { ROUTES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { CopyButton, FavoriteButton } from "./item-actions";
@@ -27,6 +28,11 @@ export function StatusBadge({ status }: { status: SkillStatus }) {
   );
 }
 
+const updateDate = new Intl.DateTimeFormat("en", {
+  dateStyle: "medium",
+  timeZone: "UTC",
+});
+
 function CardDetails({ item, onUse }: Pick<ItemCardProps, "item" | "onUse">) {
   const recordedUse = () => onUse?.(item.id);
   const copy = (value: string, label?: string) => (
@@ -37,7 +43,7 @@ function CardDetails({ item, onUse }: Pick<ItemCardProps, "item" | "onUse">) {
   if (layout === "code" && "content" in item) {
     return (
       <>
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 sm:flex-nowrap sm:rounded-sm sm:bg-raised sm:px-3 sm:py-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 sm:flex-nowrap sm:rounded-sm sm:bg-raised sm:px-3 sm:py-2.5">
           <code className="min-w-full rounded-sm bg-raised p-2 font-mono text-code wrap-anywhere sm:min-w-0 sm:bg-transparent sm:p-0">
             {item.content}
           </code>
@@ -68,7 +74,7 @@ function CardDetails({ item, onUse }: Pick<ItemCardProps, "item" | "onUse">) {
           >
             {getItemExcerpt(item)}
           </a>
-          {copy(item.url, "Copy URL")}
+          {copy(item.url, LIBRARY_COPY.copyUrl)}
         </div>
       </>
     );
@@ -88,7 +94,7 @@ function CardDetails({ item, onUse }: Pick<ItemCardProps, "item" | "onUse">) {
             href={ROUTES.edit(item.id)}
             onClick={recordedUse}
           >
-            Open skill
+            {LIBRARY_COPY.openSkill}
           </Link>
         </div>
       </>
@@ -98,9 +104,12 @@ function CardDetails({ item, onUse }: Pick<ItemCardProps, "item" | "onUse">) {
   if (item.type === "note") {
     return (
       <>
-        <p className="line-clamp-2 text-secondary">{item.content}</p>
-        <div className="flex justify-end">
-          {copy(item.content, "Copy text")}
+        <p className="line-clamp-2 text-secondary leading-5">{item.content}</p>
+        <div className="flex flex-wrap items-center justify-between gap-x-3">
+          <time dateTime={item.updatedAt} className="text-small text-muted">
+            {LIBRARY_COPY.updated} {updateDate.format(new Date(item.updatedAt))}
+          </time>
+          {copy(item.content, LIBRARY_COPY.copyText)}
         </div>
       </>
     );
@@ -114,7 +123,12 @@ export function ItemCard({ item, onFavorite, onUse }: ItemCardProps) {
   const qualifier = getItemQualifier(item);
 
   return (
-    <article className="grid min-h-mobile-card-height min-w-0 content-start gap-3 rounded-lg border border-border bg-surface p-4 hover:border-ring sm:min-h-card-height sm:p-6">
+    <article
+      className={cn(
+        "grid min-h-mobile-card-height min-w-0 content-start gap-2 rounded-lg border border-border bg-surface p-4 hover:border-ring sm:min-h-card-height sm:gap-3 sm:p-6",
+        definition.layout === "note" && "sm:gap-2",
+      )}
+    >
       <div className="flex min-w-0 items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="text-body font-medium wrap-anywhere sm:text-section sm:font-semibold">

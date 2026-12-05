@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/validation";
 import { LIMITS, ROUTES } from "@/lib/constants";
 
 const email = z.string().trim().pipe(z.email("Enter a valid email address."));

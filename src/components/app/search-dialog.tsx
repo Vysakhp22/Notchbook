@@ -1,5 +1,6 @@
 "use client";
 
+import { SEARCH_COPY } from "@/lib/library-copy";
 import { Command } from "cmdk";
 import { Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -67,6 +68,7 @@ export function SearchDialog({
     >
       <DialogContent
         className="top-1/2 left-1/2 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-command-width -translate-x-1/2 -translate-y-1/2 overflow-auto p-4 sm:p-6"
+        overlayClassName="bg-background"
         onOpenAutoFocus={(event) => {
           event.preventDefault();
           input.current?.focus();
@@ -80,11 +82,10 @@ export function SearchDialog({
           <DialogTitle className="text-section font-semibold">
             {LABELS.search}
           </DialogTitle>
-          <KeyboardHint>Ctrl + K</KeyboardHint>
+          <KeyboardHint>{SEARCH_COPY.shortcut}</KeyboardHint>
         </div>
         <DialogDescription className="sr-only">
-          Find saved items by title, text, or tag. Use the arrow keys to move
-          between results.
+          {SEARCH_COPY.description}
         </DialogDescription>
         <Command
           label={LABELS.search}
@@ -110,28 +111,32 @@ export function SearchDialog({
           >
             <FilterChips value={filter} onChange={selectFilter} />
           </div>
-          <Command.List label="Search results" className="grid min-w-0 gap-1">
-            {failed && (
-              <p role="status" className="py-4 text-danger">
-                Search could not load. Close and reopen it to retry.
-              </p>
-            )}
-            {!failed && results === null && (
-              <p role="status" className="py-4 text-secondary">
-                Searching...
-              </p>
-            )}
-            {!failed && results?.length === 0 && (
-              <p role="status" className="py-6 text-secondary">
-                No results. Try another search or item type.
-              </p>
-            )}
+          {failed && (
+            <p role="status" className="py-4 text-danger">
+              {SEARCH_COPY.failure}
+            </p>
+          )}
+          {!failed && results === null && (
+            <p role="status" className="py-4 text-secondary">
+              {SEARCH_COPY.searching}
+            </p>
+          )}
+          {!failed && results?.length === 0 && (
+            <p role="status" className="py-6 text-secondary">
+              {SEARCH_COPY.empty}
+            </p>
+          )}
+          <Command.List
+            hidden={!results?.length}
+            label={SEARCH_COPY.results}
+            className="min-w-0 [&_[cmdk-list-sizer]]:grid [&_[cmdk-list-sizer]]:gap-1"
+          >
             {results?.map((item) => (
               <Command.Item
                 key={item.id}
                 value={item.id}
                 onSelect={() => onSelect(item.id)}
-                className="flex min-h-15 cursor-pointer items-center justify-between gap-2 rounded-md border border-transparent px-4 py-2 data-[selected=true]:border-ring data-[selected=true]:bg-accent-soft"
+                className="flex min-h-15.5 cursor-pointer items-center justify-between gap-2 rounded-md border border-transparent px-4 py-2 data-[selected=true]:border-ring data-[selected=true]:bg-accent-soft"
               >
                 <div className="min-w-0">
                   <p className="truncate font-medium">{item.title}</p>
@@ -147,9 +152,9 @@ export function SearchDialog({
           </Command.List>
         </Command>
         <div className="mt-4 flex justify-between gap-2 text-small text-muted">
-          <span>↑ ↓ Navigate · Enter Open</span>
+          <span>{SEARCH_COPY.instructions}</span>
           <DialogClose className="rounded-sm text-link hover:underline">
-            Esc Close
+            {SEARCH_COPY.closeKey}
           </DialogClose>
         </div>
       </DialogContent>

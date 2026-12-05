@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/validation";
 import { LIMITS } from "@/lib/constants";
 import { ITEM_TYPES, SKILL_STATUSES } from "./registry";
 

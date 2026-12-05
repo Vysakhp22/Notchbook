@@ -1,5 +1,6 @@
 "use client";
 
+import { FORM_COPY, LIBRARY_COPY } from "@/lib/library-copy";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -44,8 +45,8 @@ export function ItemForm({ item }: { item?: Item }) {
   const [type, url] = useWatch({ name: ["type", "url"], control });
   const definition = ITEM_REGISTRY[type];
   const title = item
-    ? `Edit ${definition.label.toLowerCase()}`
-    : `Add ${definition.label.toLowerCase()}`;
+    ? `${FORM_COPY.edit} ${definition.label.toLowerCase()}`
+    : `${FORM_COPY.add} ${definition.label.toLowerCase()}`;
 
   useEffect(() => {
     setFocus(definition.fields[0].name);
@@ -57,7 +58,7 @@ export function ItemForm({ item }: { item?: Item }) {
       router.push(ROUTES.app);
     } catch {
       setError("root", {
-        message: "Your changes could not be saved. Try again.",
+        message: FORM_COPY.saveError,
       });
     }
   });
@@ -78,7 +79,7 @@ export function ItemForm({ item }: { item?: Item }) {
       <div className="mx-auto grid w-full max-w-form-width gap-4 rounded-xl border border-border bg-surface p-5 shadow-card sm:p-8">
         <PageHeader
           title={title}
-          eyebrow={`${item ? "Edit item" : "New item"} / ${definition.label}`}
+          eyebrow={`${item ? FORM_COPY.editItem : FORM_COPY.newItem} / ${definition.label}`}
           description={definition.introduction}
         />
         <FilterChips
@@ -107,7 +108,7 @@ export function ItemForm({ item }: { item?: Item }) {
             />
           ))}
           <FormField
-            label="Collection"
+            label={LIBRARY_COPY.collection}
             id="item-collection"
             error={errors.collectionId?.message}
           >
@@ -119,7 +120,7 @@ export function ItemForm({ item }: { item?: Item }) {
               )}
               {...register("collectionId")}
             >
-              <option value="">Choose a collection</option>
+              <option value="">{FORM_COPY.chooseCollection}</option>
               {library.collections.map((collection) => (
                 <option key={collection.id} value={collection.id}>
                   {collection.name}
@@ -127,10 +128,14 @@ export function ItemForm({ item }: { item?: Item }) {
               ))}
             </Select>
           </FormField>
-          <FormField label="Tags" id="item-tags" error={errors.tags?.message}>
+          <FormField
+            label={LIBRARY_COPY.tags}
+            id="item-tags"
+            error={errors.tags?.message}
+          >
             <Input
               id="item-tags"
-              placeholder="e.g. docker, deployment"
+              placeholder={FORM_COPY.tagsExample}
               {...fieldAccessibility("item-tags", errors.tags?.message)}
               {...register("tags")}
             />
@@ -146,10 +151,10 @@ export function ItemForm({ item }: { item?: Item }) {
             </Button>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting
-                ? "Saving…"
+                ? FORM_COPY.saving
                 : item
-                  ? "Save changes"
-                  : `Save ${definition.label.toLowerCase()}`}
+                  ? FORM_COPY.saveChanges
+                  : `${LIBRARY_COPY.save} ${definition.label.toLowerCase()}`}
             </Button>
           </div>
         </form>

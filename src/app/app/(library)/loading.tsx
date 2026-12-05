@@ -1,3 +1,4 @@
+import { FALLBACK_COPY } from "@/lib/library-copy";
 import { Skeleton } from "@/components/ui/display";
 
 export default function LoadingLibrary() {
@@ -7,7 +8,7 @@ export default function LoadingLibrary() {
       className="mx-auto grid max-w-content-width gap-6 p-6 lg:p-12"
     >
       <p role="status" className="sr-only">
-        Loading your library
+        {FALLBACK_COPY.libraryLoading}
       </p>
       <Skeleton className="h-10 w-56 max-w-full" />
       <Skeleton className="h-18 w-full" />

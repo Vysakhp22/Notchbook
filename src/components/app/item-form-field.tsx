@@ -1,3 +1,4 @@
+import { FORM_COPY } from "@/lib/library-copy";
 import type { ReactNode } from "react";
 import type { UseFormRegisterReturn } from "react-hook-form";
 import {
@@ -30,7 +31,7 @@ function LinkPreview({ value, example }: { value: string; example: string }) {
   return (
     <div className="grid min-w-0 gap-2">
       <p className="text-label font-semibold text-link uppercase">
-        {value ? "Preview" : "Example preview"} · {preview.kind}
+        {value ? FORM_COPY.preview : FORM_COPY.previewExample} · {preview.kind}
       </p>
       <div className="grid gap-2 rounded-md border border-border bg-raised p-4 wrap-anywhere">
         <p className="text-label font-semibold text-link uppercase">

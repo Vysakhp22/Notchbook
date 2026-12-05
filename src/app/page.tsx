@@ -1,3 +1,4 @@
+import { LANDING_COPY } from "@/lib/marketing-copy";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/app/branding";
@@ -29,7 +30,6 @@ export const metadata: Metadata = {
 const links = {
   product: "#how-it-works",
   useCases: "#use-cases",
-  start: "#get-started",
 } as const;
 const navLink =
   "rounded-sm py-2 text-small text-secondary hover:text-foreground";
@@ -40,23 +40,23 @@ export default function LandingPage() {
       <header className="flex flex-wrap items-center justify-between gap-3 py-6 sm:py-8">
         <Logo />
         <nav
-          aria-label="Product"
+          aria-label={LANDING_COPY.product}
           className="order-last flex w-full flex-wrap gap-x-6 gap-y-1 md:order-none md:w-auto"
         >
           <a className={navLink} href={links.product}>
-            How it works
+            {LANDING_COPY.howItWorks}
           </a>
           <a className={navLink} href={links.useCases}>
-            Use cases
+            {LANDING_COPY.useCases}
           </a>
         </nav>
         <div className="flex min-w-0 flex-wrap items-center gap-3">
           <ThemeToggle />
           <Link className={navLink} href={ROUTES.login}>
-            Sign in
+            {LANDING_COPY.signIn}
           </Link>
           <Button asChild className="hidden sm:inline-flex">
-            <Link href={ROUTES.signup}>Get started free</Link>
+            <Link href={ROUTES.signup}>{LANDING_COPY.getStarted}</Link>
           </Button>
         </div>
       </header>
@@ -67,22 +67,21 @@ export default function LandingPage() {
         >
           <div className="grid min-w-0 gap-5">
             <p className="text-label font-semibold text-link uppercase">
-              A faster way back to flow
+              {LANDING_COPY.eyebrow}
             </p>
             <h1 className="text-heading font-semibold sm:text-display">
-              Find it before
-              <br className="hidden sm:block" /> your flow breaks.
+              {LANDING_COPY.heroStart}
+              <br className="hidden sm:block" /> {LANDING_COPY.heroEnd}
             </h1>
             <p className="max-w-field-width text-secondary">
-              One home for the commands, snippets, notes, links, and skills you
-              reach for every day.
+              {LANDING_COPY.heroDescription}
             </p>
             <div className="mt-1 flex flex-wrap gap-3">
               <Button asChild>
-                <Link href={ROUTES.signup}>Start free</Link>
+                <Link href={ROUTES.signup}>{LANDING_COPY.startFree}</Link>
               </Button>
               <Button asChild variant="secondary">
-                <Link href={ROUTES.app}>Explore the product</Link>
+                <Link href={ROUTES.app}>{LANDING_COPY.explore}</Link>
               </Button>
             </div>
           </div>
@@ -95,17 +94,15 @@ export default function LandingPage() {
         >
           <div className="grid gap-1">
             <h2 className="text-section font-semibold">
-              Make every useful thing findable.
+              {LANDING_COPY.callToAction}
             </h2>
-            <p className="text-small">
-              Start your free Notchbook workspace today.
-            </p>
+            <p className="text-small">{LANDING_COPY.callToActionDescription}</p>
           </div>
           <Button
             asChild
             className="bg-background text-foreground hover:bg-raised"
           >
-            <Link href={ROUTES.signup}>Create your account</Link>
+            <Link href={ROUTES.signup}>{LANDING_COPY.createAccount}</Link>
           </Button>
         </section>
       </main>
@@ -116,12 +113,15 @@ export default function LandingPage() {
         >
           {PRODUCT.name}
         </Link>
-        <nav aria-label="Footer" className="flex flex-wrap items-center gap-6">
+        <nav
+          aria-label={LANDING_COPY.footer}
+          className="flex flex-wrap items-center gap-6"
+        >
           <a className={navLink} href={links.useCases}>
-            Product
+            {LANDING_COPY.product}
           </a>
           <Link className={navLink} href={ROUTES.app}>
-            Demo library
+            {LANDING_COPY.demoLibrary}
           </Link>
         </nav>
         <p className="text-small text-muted">

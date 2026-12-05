@@ -21,7 +21,7 @@ export function LibraryGrid({
   const repository = useRepository();
 
   return (
-    <section aria-label={title} className="grid gap-3">
+    <section aria-label={title} className="grid gap-2 sm:gap-3">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-body font-medium sm:text-section sm:font-semibold">
           {title}
@@ -36,7 +36,7 @@ export function LibraryGrid({
           </Link>
         )}
       </div>
-      <ul className="grid min-w-0 gap-x-4 gap-y-3 sm:grid-cols-2">
+      <ul className="grid min-w-0 gap-x-4 gap-y-3 sm:grid-cols-2 lg:pr-10">
         {items.map((item, index) => (
           <li
             key={item.id}
