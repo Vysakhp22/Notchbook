@@ -12,13 +12,13 @@ Developers save useful things everywhere: old chats, bookmarks, random text file
 
 ## Planned content types
 
-| Type | Examples |
-|---|---|
-| Commands | `docker compose up -d --build` with a one-click Copy button |
-| Snippets | Code with a language label |
-| Notes | Checklists, ideas, short write-ups |
-| Links | Articles, docs, videos, and GitHub repos |
-| Skills | Things you want to learn, with a status: To learn, Learning, Done |
+| Type     | Examples                                                          |
+| -------- | ----------------------------------------------------------------- |
+| Commands | `docker compose up -d --build` with a one-click Copy button       |
+| Snippets | Code with a language label                                        |
+| Notes    | Checklists, ideas, short write-ups                                |
+| Links    | Articles, docs, videos, and GitHub repos                          |
+| Skills   | Things you want to learn, with a status: To learn, Learning, Done |
 
 ## Planned features
 
