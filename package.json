@@ -17,11 +17,11 @@
     "prepare": "husky"
   },
   "lint-staged": {
-    "*.{ts,tsx,js,mjs}": [
+    "*.{json,css,md,yml,yaml}": "prettier --write",
+    "*.{ts,tsx,js,mjs,mts}": [
       "eslint --max-warnings 0",
       "prettier --write"
-    ],
-    "*.{json,css,md,yml,yaml}": "prettier --write"
+    ]
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.12",
