@@ -32,6 +32,7 @@ test("validates a URL, creates an item by keyboard, and persists edits", async (
   );
   await page.getByLabel("Title", { exact: true }).fill("Updated reference");
   await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page).toHaveURL(/\/app$/);
   await page.reload();
   await expect(
     page.getByRole("link", { name: "Updated reference" }),
