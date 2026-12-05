@@ -62,7 +62,7 @@ export function FavoriteButton({
   return (
     <button
       type="button"
-      aria-label={`Favorite ${title}`}
+      aria-label={`${favorite ? "Saved" : "Save"} to favorites: ${title}`}
       aria-pressed={favorite}
       onClick={onToggle}
       className={cn(

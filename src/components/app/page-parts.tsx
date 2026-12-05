@@ -1,17 +1,20 @@
 import { BookOpen } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 import { LABELS, ROUTES } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 
 export function PageHeader({
   title,
   eyebrow,
+  hideMobileEyebrow = false,
   description,
   action,
 }: {
   title: string;
   eyebrow?: string;
+  hideMobileEyebrow?: boolean;
   description?: string;
   action?: ReactNode;
 }) {
@@ -19,7 +22,12 @@ export function PageHeader({
     <header className="flex min-w-0 flex-wrap items-center justify-between gap-3">
       <div className="min-w-0">
         {eyebrow && (
-          <p className="mb-1 text-label font-semibold text-link uppercase">
+          <p
+            className={cn(
+              "mb-1 text-label font-semibold text-link uppercase",
+              hideMobileEyebrow && "hidden lg:block",
+            )}
+          >
             {eyebrow}
           </p>
         )}
@@ -49,7 +57,9 @@ export function EmptyState({
       <p className="text-secondary">{description}</p>
       {action && (
         <Button asChild>
-          <Link href={ROUTES.newItem}>{LABELS.add}</Link>
+          <Link prefetch={false} href={ROUTES.newItem}>
+            {LABELS.add}
+          </Link>
         </Button>
       )}
     </div>

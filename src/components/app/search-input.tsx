@@ -26,7 +26,10 @@ export function SearchInput({ onOpen }: { onOpen: () => void }) {
       aria-haspopup="dialog"
       className={cn(searchBoxStyle, "text-start hover:bg-surface")}
     >
-      <Search aria-hidden="true" className="size-4 shrink-0 text-link" />
+      <Search
+        aria-hidden="true"
+        className="order-last size-4 shrink-0 text-link sm:order-none"
+      />
       <span className="min-w-0 flex-1 truncate">
         <span className="hidden sm:inline">{LABELS.searchPrompt}</span>
         <span className="sm:hidden">Search Notchbook...</span>

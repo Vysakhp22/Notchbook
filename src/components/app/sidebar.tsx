@@ -47,6 +47,7 @@ export function TagChip({
 }) {
   return (
     <Link
+      prefetch={false}
       href={ROUTES.tag(tag.id)}
       aria-current={active ? "page" : undefined}
       onClick={onNavigate}
@@ -74,6 +75,7 @@ export function Sidebar({
   const navItem = (href: string, text: string, active: boolean) => (
     <Link
       key={href}
+      prefetch={false}
       href={href}
       aria-current={active ? "page" : undefined}
       className="flex min-h-10 items-center rounded-sm px-3 text-secondary hover:bg-raised hover:text-foreground aria-[current=page]:bg-accent-soft aria-[current=page]:text-foreground"

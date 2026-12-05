@@ -84,6 +84,7 @@ function CardDetails({ item, onUse }: Pick<ItemCardProps, "item" | "onUse">) {
           <StatusBadge status={item.status} />
           <Link
             className="min-h-6 text-small/6 text-link hover:underline"
+            prefetch={false}
             href={ROUTES.edit(item.id)}
             onClick={recordedUse}
           >
@@ -118,6 +119,7 @@ export function ItemCard({ item, onFavorite, onUse }: ItemCardProps) {
         <div className="min-w-0">
           <h3 className="text-body font-medium wrap-anywhere sm:text-section sm:font-semibold">
             <Link
+              prefetch={false}
               href={ROUTES.edit(item.id)}
               className="rounded-sm hover:underline"
               onClick={() => onUse?.(item.id)}
