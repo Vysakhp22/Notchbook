@@ -108,14 +108,14 @@ The current App card sets define Normal, Hover, Copied, and Favorite. There are 
 
 ## Routes and components
 
-| Route | Layout and UI |
-| --- | --- |
-| `/` | Marketing navigation, hero and live product preview, five feature sections, CTA, footer |
-| `/login`, `/signup`, `/forgot-password` | Shared AuthForm with validation and local UI feedback |
-| `/app` | App shell, sidebar, mobile drawer, search input and command dialog, filters, favorites, recent items |
-| `/app/items/new`, `/app/items/[id]/edit` | Shared registry-driven ItemForm, link preview and skill status |
-| `/app/collections/[id]`, `/app/tags/[tag]` | Shared heading, filters, grid, and empty state |
-| Route fallbacks | App loading skeletons, 404 and recoverable error UI |
+| Route                                      | Layout and UI                                                                                        |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `/`                                        | Marketing navigation, hero and live product preview, five feature sections, CTA, footer              |
+| `/login`, `/signup`, `/forgot-password`    | Shared AuthForm with validation and local UI feedback                                                |
+| `/app`                                     | App shell, sidebar, mobile drawer, search input and command dialog, filters, favorites, recent items |
+| `/app/items/new`, `/app/items/[id]/edit`   | Shared registry-driven ItemForm, link preview and skill status                                       |
+| `/app/collections/[id]`, `/app/tags/[tag]` | Shared heading, filters, grid, and empty state                                                       |
+| Route fallbacks                            | App loading skeletons, 404 and recoverable error UI                                                  |
 
 Place App Router entries in `src/app`, the UI primitives in `src/components/ui`, composed app, landing and auth components in their component folders, schemas and registry in `src/domain`, repository and shared constants in `src/lib`, and fixtures in `src/data`. Keep route entry points as Server Components and interactive state in focused Client Components.
 
