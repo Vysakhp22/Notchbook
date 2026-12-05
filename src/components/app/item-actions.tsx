@@ -1,0 +1,76 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { LABELS } from "@/lib/constants";
+import { cn } from "@/lib/utils";
+
+type CopyButtonProps = {
+  value: string;
+  label?: string;
+  onCopy?: () => void;
+};
+
+const feedbackDuration = 2000;
+
+export function CopyButton({
+  value,
+  label = LABELS.copy,
+  onCopy,
+}: CopyButtonProps) {
+  const [feedback, setFeedback] = useState("");
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  async function copy() {
+    clearTimeout(timer.current);
+    try {
+      await navigator.clipboard.writeText(value);
+      setFeedback(LABELS.copied);
+      onCopy?.();
+    } catch {
+      setFeedback(LABELS.copyFailed);
+    }
+    timer.current = setTimeout(() => setFeedback(""), feedbackDuration);
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={copy}
+        className="min-h-6 shrink-0 rounded-sm text-small text-link hover:underline"
+      >
+        {feedback || label}
+      </button>
+      <span role="status" className="sr-only">
+        {feedback}
+      </span>
+    </>
+  );
+}
+
+export function FavoriteButton({
+  title,
+  favorite,
+  onToggle,
+}: {
+  title: string;
+  favorite: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={`${favorite ? "Saved" : "Save"} to favorites: ${title}`}
+      aria-pressed={favorite}
+      onClick={onToggle}
+      className={cn(
+        "min-h-6 shrink-0 rounded-sm text-small hover:underline",
+        favorite ? "text-link" : "text-muted",
+      )}
+    >
+      {favorite ? "Saved" : "Save"}
+    </button>
+  );
+}
