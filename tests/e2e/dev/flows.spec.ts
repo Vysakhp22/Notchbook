@@ -269,18 +269,28 @@ test("handles five item types, collection moves, tags, search, copy, and delete 
     await page.keyboard.press("Control+k");
     const dialog = page.getByRole("dialog", { name: "Search Notchbook" });
     const input = dialog.getByRole("combobox");
+    const commandResult = dialog.getByRole("option", {
+      name: new RegExp(`${prefix} Command`),
+    });
     for (const query of ["dock", "docer", tag]) {
+      const search = page.waitForResponse((response) => {
+        const request = response.request();
+        return (
+          new URL(response.url()).pathname.endsWith(
+            "/rpc/find_library_items",
+          ) &&
+          request.postDataJSON()?.term === query &&
+          response.ok()
+        );
+      });
       await input.fill(query);
-      await expect(
-        dialog.getByRole("option", { name: new RegExp(prefix) }).first(),
-      ).toBeVisible();
+      await search;
+      await expect(commandResult).toBeVisible();
     }
     await dialog.getByRole("button", { name: "Links", exact: true }).click();
-    await expect(dialog.getByText(/No results/)).toBeVisible();
+    await expect(commandResult).toHaveCount(0);
     await dialog.getByRole("button", { name: "Commands", exact: true }).click();
-    await expect(
-      dialog.getByRole("option", { name: new RegExp(prefix) }).first(),
-    ).toBeVisible();
+    await expect(commandResult).toBeVisible();
     await input.press("ArrowDown");
     await input.press("Enter");
     await expect(page).toHaveURL(new RegExp(`${commandPath}$`));
@@ -288,7 +298,7 @@ test("handles five item types, collection moves, tags, search, copy, and delete 
     for (const width of [390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       for (const theme of ["light", "dark"]) {
-        await page.addInitScript(
+        await page.evaluate(
           (mode) => localStorage.setItem("theme", mode),
           theme,
         );
