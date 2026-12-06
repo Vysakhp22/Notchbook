@@ -1,5 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// Playwright sets FORCE_COLOR for workers. Normalize NO_COLOR before they start.
+if (process.env.NO_COLOR !== undefined) {
+  delete process.env.NO_COLOR;
+  process.env.FORCE_COLOR ??= "0";
+}
+
 const port = 4173;
 const url = `http://127.0.0.1:${port}`;
 const authPath = "playwright/.auth/user-a.json";
