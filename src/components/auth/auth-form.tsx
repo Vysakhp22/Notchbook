@@ -148,11 +148,11 @@ export function AuthForm({
           {feedback}
         </p>
       )}
-      <p className="flex flex-wrap gap-x-2 text-small text-secondary">
-        {settings.alternateText}
+      <p className="text-center text-body text-secondary">
+        {settings.alternateText}{" "}
         <Link
           href={settings.alternateHref}
-          className="rounded-sm text-link hover:underline"
+          className="inline-block rounded-sm px-1 py-1 font-medium text-link underline underline-offset-4 hover:text-foreground"
         >
           {settings.alternateLabel}
         </Link>
