@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Confirmation } from "@/components/ui/confirmation";
 import {
@@ -17,7 +18,13 @@ import { LIMITS, ROUTES } from "@/lib/constants";
 import { notify } from "@/lib/notify";
 import { useRepository } from "./repository-provider";
 
-export function CollectionDialog({ collection }: { collection?: Collection }) {
+export function CollectionDialog({
+  collection,
+  iconOnly = false,
+}: {
+  collection?: Collection;
+  iconOnly?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const repository = useRepository();
@@ -31,11 +38,33 @@ export function CollectionDialog({ collection }: { collection?: Collection }) {
       }}
     >
       <DialogTrigger asChild>
-        <Button type="button" variant="secondary">
-          {label}
-        </Button>
+        {iconOnly ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-8 rounded-sm"
+            aria-label={label}
+            title={label}
+          >
+            <Plus aria-hidden="true" className="size-4" />
+          </Button>
+        ) : (
+          <Button variant="secondary">{label}</Button>
+        )}
       </DialogTrigger>
-      <DialogContent className="top-1/2 left-1/2 grid w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 gap-4">
+      <DialogContent
+        className="top-1/2 left-1/2 grid w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 gap-4"
+        onKeyDown={(event) => {
+          // Handle Escape even while the drawer is handing off focus to this dialog.
+          if (
+            event.key === "Escape" &&
+            !event.nativeEvent.isComposing &&
+            !pending
+          ) {
+            setOpen(false);
+          }
+        }}
+      >
         <DialogTitle className="text-section font-semibold">
           {label}
         </DialogTitle>

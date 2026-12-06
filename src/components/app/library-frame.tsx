@@ -1,32 +1,16 @@
 "use client";
 
 import { LIBRARY_COPY } from "@/lib/library-copy";
-import { Plus } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { LABELS, ROUTES } from "@/lib/constants";
-import { Button } from "@/components/ui/button";
+import { ROUTES } from "@/lib/constants";
+import { AddItemButton } from "./add-item-button";
 import { Logo } from "./branding";
 import { MobileNavDrawer } from "./mobile-nav-drawer";
 import { useLibrary } from "./repository-provider";
 import { useOpenSearch } from "./search-provider";
 import { Sidebar } from "./sidebar";
-
-export function AddItemButton({ mobile = false }: { mobile?: boolean }) {
-  return (
-    <Button asChild className={mobile ? "px-5" : undefined}>
-      <Link
-        prefetch={false}
-        href={ROUTES.newItem}
-        aria-label={mobile ? LABELS.add : undefined}
-      >
-        <Plus className="size-4" aria-hidden="true" />
-        {!mobile && LABELS.add}
-      </Link>
-    </Button>
-  );
-}
 
 export function LibraryFrame({
   children,
@@ -55,7 +39,9 @@ export function LibraryFrame({
         {LIBRARY_COPY.skip}
       </a>
       <div className="hidden border-r border-border bg-sidebar lg:block">
-        <Sidebar {...nav} />
+        <div className="sticky top-0 h-dvh">
+          <Sidebar {...nav} />
+        </div>
       </div>
       <div className="min-w-0">
         <div className="mx-auto max-w-content-width px-6 py-6 lg:px-12 lg:pt-10">
@@ -63,7 +49,7 @@ export function LibraryFrame({
             <Logo href={ROUTES.app} compact />
             <div className="flex items-center gap-2">
               <MobileNavDrawer {...nav} />
-              <AddItemButton mobile />
+              <AddItemButton compact />
             </div>
           </header>
           <main id="library" tabIndex={-1} className="min-w-0">

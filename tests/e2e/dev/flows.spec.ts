@@ -23,13 +23,92 @@ function toast(page: Page, text: string) {
 
 async function expectAccessible(page: Page) {
   const findings = await new AxeBuilder({ page }).analyze();
-  expect(findings.violations.map((entry) => entry.id)).toEqual([]);
+  expect(
+    findings.violations.flatMap((rule) =>
+      rule.nodes.map((node) => ({
+        rule: rule.id,
+        target: node.target,
+        details: node.failureSummary,
+      })),
+    ),
+  ).toEqual([]);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
 }
+
+test("keeps sidebar actions accessible across themes and viewport sizes", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const browserProblems: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error" || message.type() === "warning") {
+      browserProblems.push(message.type());
+    }
+  });
+  page.on("pageerror", () => browserProblems.push("exception"));
+
+  for (const width of [390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const theme of ["dark", "light"]) {
+      await page.goto("/app?view=favorites");
+      const trigger = page.getByRole("button", { name: "Open navigation" });
+      const mobile = width < 1024;
+      const sidebar = page.getByRole("complementary");
+      if (mobile) {
+        await trigger.press("Enter");
+        await expect(
+          page.getByRole("dialog", { name: "Workspace navigation" }),
+        ).toBeVisible();
+      }
+
+      const themeSwitch = sidebar.getByRole("button", {
+        name: `Switch to ${theme} theme`,
+      });
+      if (await themeSwitch.isVisible()) await themeSwitch.press("Enter");
+      await expect(page.locator("html")).toHaveClass(new RegExp(theme));
+      await expect(
+        sidebar.getByRole("link", { name: "Favorites" }),
+      ).toHaveAttribute("aria-current", "page");
+      await expect(
+        sidebar.getByRole("link", { name: "Add item" }),
+      ).toHaveAttribute("href", "/app/items/new");
+      const account = sidebar.locator("summary").filter({ hasText: "Account" });
+      await account.press("Enter");
+      await expect(
+        sidebar.getByRole("link", { name: "Settings" }),
+      ).toBeVisible();
+      await expect(
+        sidebar.getByRole("button", { name: "Sign out", exact: true }),
+      ).toBeVisible();
+      await expectAccessible(page);
+      await account.press("Enter");
+
+      const newCollection = sidebar.getByRole("button", {
+        name: "New collection",
+      });
+      await newCollection.press("Enter");
+      await expect(page.getByLabel("Collection name")).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(newCollection).toBeFocused();
+
+      if (mobile) {
+        await page.keyboard.press("Escape");
+        await expect(trigger).toBeFocused();
+        await trigger.press("Enter");
+      }
+      await sidebar.getByRole("link", { name: "Add item" }).press("Enter");
+      await expect(page).toHaveURL(/\/app\/items\/new$/);
+      await expect(
+        page.getByRole("dialog", { name: "Workspace navigation" }),
+      ).toHaveCount(0);
+    }
+  }
+  expect(browserProblems).toEqual([]);
+});
 
 test("renders empty views for an unused DEV library", async ({
   browser,

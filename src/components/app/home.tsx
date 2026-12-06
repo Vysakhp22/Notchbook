@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ITEM_REGISTRY } from "@/domain/registry";
 import { LABELS, PRODUCT, ROUTES } from "@/lib/constants";
 import { FilterChips, type TypeFilter } from "./filter-chips";
-import { AddItemButton, LibraryFrame } from "./library-frame";
+import { LibraryFrame } from "./library-frame";
 import { LibraryGrid } from "./library-grid";
 import { EmptyState, PageHeader } from "./page-parts";
 import { useLibrary } from "./repository-provider";
@@ -41,11 +41,6 @@ export function Home({ view }: { view?: HomeView }) {
           title={title}
           eyebrow={LIBRARY_COPY.eyebrow}
           hideMobileEyebrow
-          action={
-            <div className="hidden lg:block">
-              <AddItemButton />
-            </div>
-          }
         />
         <div className="grid min-w-0 gap-4 sm:gap-3">
           <SearchInput onOpen={openSearch} />

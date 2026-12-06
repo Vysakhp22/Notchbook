@@ -1,14 +1,25 @@
-import { SignOutButton } from "@/components/auth/account-form";
-import { CollectionDialog } from "./collection-dialog";
-import { LIBRARY_COPY } from "@/lib/library-copy";
+import {
+  ChevronDown,
+  Clock3,
+  Folder,
+  LayoutGrid,
+  Settings,
+  Star,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { SignOutButton } from "@/components/auth/account-form";
+import { ThemeToggle } from "@/components/theme";
+import { Badge } from "@/components/ui/display";
 import type { Collection, Tag } from "@/domain/schemas";
 import { LABELS, ROUTES } from "@/lib/constants";
+import { LIBRARY_COPY } from "@/lib/library-copy";
 import { cn } from "@/lib/utils";
-import { Badge } from "@/components/ui/display";
-import { ThemeToggle } from "@/components/theme";
+import { AddItemButton } from "./add-item-button";
 import { Logo } from "./branding";
+import { CollectionDialog } from "./collection-dialog";
 
 export type SidebarProps = {
   signedIn?: boolean;
@@ -21,53 +32,115 @@ export type SidebarProps = {
 
 const primaryTagCount = 4;
 
-const nav = [
-  { href: ROUTES.app, text: LIBRARY_COPY.allItems, view: undefined },
-  { href: ROUTES.favorites, text: LABELS.favorites, view: "favorites" },
-  { href: ROUTES.recent, text: LABELS.recent, view: "recent" },
+const workspaceLinks = [
+  {
+    href: ROUTES.app,
+    label: LIBRARY_COPY.allItems,
+    icon: LayoutGrid,
+    view: undefined,
+  },
+  {
+    href: ROUTES.favorites,
+    label: LABELS.favorites,
+    icon: Star,
+    view: "favorites",
+  },
+  { href: ROUTES.recent, label: LABELS.recent, icon: Clock3, view: "recent" },
 ] as const;
 
 function NavSection({
   title,
+  action,
   children,
 }: {
   title: string;
+  action?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <div className="grid gap-1">
-      <h2 className="text-label font-medium text-muted uppercase">{title}</h2>
+    <div className="grid min-w-0 gap-1">
+      <div className="flex min-h-8 items-center justify-between gap-2 pl-3">
+        <h2 className="text-label font-semibold tracking-wide text-muted uppercase">
+          {title}
+        </h2>
+        {action}
+      </div>
       {children}
     </div>
   );
 }
 
-export function TagChip({
-  tag,
+function NavLink({
+  href,
+  label,
+  icon: Icon,
   active,
   onNavigate,
 }: {
-  tag: Tag;
-  active?: boolean;
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  active: boolean;
   onNavigate?: () => void;
 }) {
   return (
     <Link
       prefetch={false}
-      href={ROUTES.tag(tag.id)}
+      href={href}
       aria-current={active ? "page" : undefined}
-      onClick={onNavigate}
-      className="max-w-full rounded-full"
+      onNavigate={onNavigate}
+      title={label}
+      className="group flex min-h-10 min-w-0 items-start gap-3 rounded-sm border border-transparent px-3 py-2 font-medium text-secondary hover:bg-raised hover:text-foreground aria-[current=page]:border-link/25 aria-[current=page]:bg-accent-soft aria-[current=page]:text-foreground"
     >
-      <Badge
-        className={cn(
-          "max-w-full wrap-anywhere hover:bg-raised",
-          active && "border-ring bg-accent-soft text-link",
-        )}
-      >
-        {tag.name}
-      </Badge>
+      <Icon
+        aria-hidden="true"
+        className="mt-0.75 size-4 shrink-0 group-aria-[current=page]:text-link"
+      />
+      <span className="line-clamp-2 min-w-0 wrap-anywhere">{label}</span>
     </Link>
+  );
+}
+
+function SidebarAccount({
+  signedIn,
+  path,
+  onNavigate,
+}: Pick<SidebarProps, "signedIn" | "path" | "onNavigate">) {
+  return (
+    <footer className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-2 border-t border-border bg-surface/60 px-4 py-3">
+      {signedIn ? (
+        <details className="group min-w-0">
+          <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-sm hover:bg-raised [&::-webkit-details-marker]:hidden">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full border border-border bg-raised text-secondary">
+              <UserRound aria-hidden="true" className="size-4" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-medium">Account</span>
+              <span className="block text-small text-muted">
+                {LIBRARY_COPY.account}
+              </span>
+            </span>
+            <ChevronDown
+              aria-hidden="true"
+              className="mr-1 size-4 shrink-0 text-muted group-open:rotate-180 motion-safe:transition-transform"
+            />
+          </summary>
+          <div className="mt-2 grid gap-2">
+            <NavLink
+              href={ROUTES.settings}
+              label="Settings"
+              icon={Settings}
+              active={path === ROUTES.settings}
+              onNavigate={onNavigate}
+            />
+            <SignOutButton />
+          </div>
+        </details>
+      ) : (
+        <div />
+      )}
+      <ThemeToggle />
+    </footer>
   );
 }
 
@@ -79,99 +152,107 @@ export function Sidebar({
   tags,
   onNavigate,
 }: SidebarProps) {
-  const [primaryTags, additionalTags] = [
-    tags.slice(0, primaryTagCount),
-    tags.slice(primaryTagCount),
-  ];
-  const tagLink = (tag: Tag) => (
-    <TagChip
-      key={tag.id}
-      tag={tag}
-      active={path === ROUTES.tag(tag.id)}
-      onNavigate={onNavigate}
-    />
-  );
-  const navItem = (href: string, text: string, active: boolean) => (
-    <Link
-      key={href}
-      prefetch={false}
-      href={href}
-      aria-current={active ? "page" : undefined}
-      className="flex min-h-10 items-center rounded-sm px-3 text-secondary hover:bg-raised hover:text-foreground aria-[current=page]:bg-accent-soft aria-[current=page]:text-foreground"
-      onClick={onNavigate}
-    >
-      {text}
-    </Link>
-  );
+  const primaryTags = tags.slice(0, primaryTagCount);
+  const additionalTags = tags.slice(primaryTagCount);
+  const tagLink = (tag: Tag) => {
+    const href = ROUTES.tag(tag.id);
+    const active = path === href;
+
+    return (
+      <Link
+        key={tag.id}
+        prefetch={false}
+        href={href}
+        aria-current={active ? "page" : undefined}
+        onNavigate={onNavigate}
+        className="max-w-full rounded-full"
+      >
+        <Badge
+          className={cn(
+            "min-h-7 max-w-full px-2.5 py-0.5 wrap-anywhere hover:bg-raised",
+            active && "border-link/40 bg-accent-soft text-link",
+          )}
+        >
+          {tag.name}
+        </Badge>
+      </Link>
+    );
+  };
 
   return (
-    <aside className="grid content-start gap-8 px-6 py-8">
-      <Logo href={ROUTES.app} />
-      <nav aria-label={LIBRARY_COPY.workspace} className="grid gap-8">
+    <aside className="flex h-full flex-col overflow-y-auto">
+      <div className="grid shrink-0 gap-5 px-4 pt-5 pb-3">
+        <Logo href={ROUTES.app} onNavigate={onNavigate} />
+        <AddItemButton onNavigate={onNavigate} />
+      </div>
+      <nav
+        aria-label={LIBRARY_COPY.workspace}
+        className="grid min-h-24 flex-1 content-start gap-4 overflow-y-auto px-4 pt-1 pb-4"
+      >
         <NavSection title={LIBRARY_COPY.workspace}>
-          {nav.map((item) =>
-            navItem(
-              item.href,
-              item.text,
-              path === ROUTES.app && item.view === view,
-            ),
-          )}
+          {workspaceLinks.map((item) => (
+            <NavLink
+              key={item.href}
+              href={item.href}
+              label={item.label}
+              icon={item.icon}
+              active={path === ROUTES.app && item.view === view}
+              onNavigate={onNavigate}
+            />
+          ))}
         </NavSection>
-        <NavSection title={LIBRARY_COPY.collections}>
-          {signedIn && <CollectionDialog />}
+        <NavSection
+          title={LIBRARY_COPY.collections}
+          action={signedIn && <CollectionDialog iconOnly />}
+        >
           {!collections.length && (
-            <p className="py-1 text-small text-muted">No collections yet</p>
+            <p className="px-3 py-1 text-small text-muted">
+              No collections yet
+            </p>
           )}
-          {collections.map((collection) =>
-            navItem(
-              ROUTES.collection(collection.id),
-              collection.name,
-              path === ROUTES.collection(collection.id),
-            ),
-          )}
+          {collections.map((collection) => {
+            const href = ROUTES.collection(collection.id);
+            return (
+              <NavLink
+                key={collection.id}
+                href={href}
+                label={collection.name}
+                icon={Folder}
+                active={path === href}
+                onNavigate={onNavigate}
+              />
+            );
+          })}
         </NavSection>
         <NavSection title={LIBRARY_COPY.tags}>
           {!tags.length && (
-            <p className="py-1 text-small text-muted">No tags yet</p>
+            <p className="px-3 py-1 text-small text-muted">No tags yet</p>
           )}
-          <div className="mt-1 flex max-w-40 flex-wrap gap-2">
-            {primaryTags.map(tagLink)}
-          </div>
+          {primaryTags.length > 0 && (
+            <div className="flex flex-wrap gap-2 px-3">
+              {primaryTags.map(tagLink)}
+            </div>
+          )}
           {additionalTags.length > 0 && (
             <details
-              className="text-small"
+              className="group text-small"
               open={additionalTags.some((tag) => path === ROUTES.tag(tag.id))}
             >
-              <summary className="w-fit cursor-pointer rounded-sm py-1 text-secondary hover:text-foreground">
+              <summary className="flex min-h-8 w-fit cursor-pointer list-none items-center gap-2 rounded-sm px-3 text-secondary hover:bg-raised hover:text-foreground [&::-webkit-details-marker]:hidden">
+                <ChevronDown
+                  aria-hidden="true"
+                  className="size-3 shrink-0 group-open:rotate-180 motion-safe:transition-transform"
+                />
                 {LIBRARY_COPY.moreTags}
               </summary>
-              <div className="mt-2 flex flex-wrap gap-2">
+              <div className="mt-1 flex flex-wrap gap-2 px-3">
                 {additionalTags.map(tagLink)}
               </div>
             </details>
           )}
         </NavSection>
       </nav>
-      <div className="flex items-center justify-between gap-2">
-        <div>
-          {signedIn && (
-            <details className="text-body">
-              <summary className="cursor-pointer rounded-sm">Account</summary>
-              <div className="mt-2 grid gap-2">
-                <Link
-                  href={ROUTES.settings}
-                  onClick={onNavigate}
-                  className="text-link underline underline-offset-4"
-                >
-                  Settings
-                </Link>
-                <SignOutButton />
-              </div>
-            </details>
-          )}
-        </div>
-        <ThemeToggle />
-      </div>
+      <SidebarAccount signedIn={signedIn} path={path} onNavigate={onNavigate} />
     </aside>
   );
 }
