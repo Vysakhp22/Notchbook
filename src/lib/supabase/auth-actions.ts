@@ -1,6 +1,5 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { authSettings } from "@/components/auth/auth-settings";
 import { ROUTES } from "@/lib/constants";
 import { env } from "@/lib/env";
@@ -8,7 +7,7 @@ import { z } from "@/lib/validation";
 import { supabaseConfig } from "./config";
 import { createSupabaseServerClient } from "./server";
 
-type AuthFeedback = { message: string; error?: boolean };
+type AuthFeedback = { message: string; error?: boolean; destination?: string };
 const modeSchema = z.enum(["login", "signup", "forgot", "reset"]);
 
 function callback(flow: "confirm" | "recover") {
@@ -40,13 +39,18 @@ export async function submitAuth(
         email,
         password,
       });
+      if (error?.status === 429)
+        return {
+          message: "Too many attempts. Wait a little before trying again.",
+          error: true,
+        };
       if (error)
         return {
           message:
             "Could not sign in. Check your email and password and try again.",
           error: true,
         };
-      redirect(ROUTES.app);
+      return { message: "Signed in.", destination: ROUTES.app };
     }
     case "signup": {
       if (!email || !password) break;
@@ -61,7 +65,8 @@ export async function submitAuth(
             "Could not create an account. Try again or log in if you already have an account.",
           error: true,
         };
-      if (data.session) redirect(ROUTES.app);
+      if (data.session)
+        return { message: "Account created.", destination: ROUTES.app };
       return {
         message:
           "Check your email for a confirmation link. Open it in this browser.",
@@ -91,17 +96,35 @@ export async function submitAuth(
             "Could not update your password. Request a new reset link and try again.",
           error: true,
         };
-      redirect(ROUTES.app);
+      return { message: "Password updated.", destination: ROUTES.app };
     }
   }
 
   return { message: "Check the form and try again.", error: true };
 }
 
-export async function signOut() {
-  if (supabaseConfig) {
-    const supabase = await createSupabaseServerClient(true);
-    await supabase.auth.signOut({ scope: "local" });
-  }
-  redirect(ROUTES.login);
+export async function signOut(): Promise<AuthFeedback> {
+  if (!supabaseConfig)
+    return { message: "Sign-out is unavailable.", error: true };
+  const supabase = await createSupabaseServerClient(true);
+  const { error } = await supabase.auth.signOut({ scope: "local" });
+  return error
+    ? { message: "Could not sign out. Try again.", error: true }
+    : { message: "Signed out.", destination: ROUTES.login };
+}
+
+export async function saveDisplayName(input: unknown): Promise<AuthFeedback> {
+  const result = z.string().trim().min(1).max(80).safeParse(input);
+  if (!supabaseConfig || !result.success)
+    return {
+      message: "Enter a display name up to 80 characters.",
+      error: true,
+    };
+  const supabase = await createSupabaseServerClient(true);
+  const { error } = await supabase.auth.updateUser({
+    data: { display_name: result.data },
+  });
+  return error
+    ? { message: "Could not save your display name.", error: true }
+    : { message: "Display name saved." };
 }

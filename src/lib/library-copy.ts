@@ -21,8 +21,6 @@ export const LIBRARY_COPY = {
   save: "Save",
   account: "Signed in",
   signOut: "Sign out",
-  demo: "Demo workspace",
-  storage: "Stored in this browser",
   favoriteLabel: "to favorites",
   copyUrl: "Copy URL",
   copyText: "Copy text",
@@ -65,9 +63,9 @@ export const FORM_COPY = {
   saveChanges: "Save changes",
   chooseCollection: "Choose a collection",
   tagsExample: "e.g. docker, deployment",
+  unsaved: "Leave without saving your changes?",
   saveError: "Your changes could not be saved. Try again.",
   preview: "Preview",
-  previewExample: "Example preview",
 } as const;
 
 export const FALLBACK_COPY = {
@@ -75,7 +73,6 @@ export const FALLBACK_COPY = {
   itemLoading: "Loading item",
   formLoading: "Loading item form",
   itemMissing: "Item not found",
-  unavailableItem: "This item is unavailable in your demo library.",
   pageMissing: "Page not found",
   unavailablePage: "This page may have moved or the address may have changed.",
   errorTitle: "Something went wrong",

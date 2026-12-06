@@ -1,5 +1,5 @@
-import { signOut } from "@/lib/supabase/auth-actions";
-import { Button } from "@/components/ui/button";
+import { SignOutButton } from "@/components/auth/account-form";
+import { CollectionDialog } from "./collection-dialog";
 import { LIBRARY_COPY } from "@/lib/library-copy";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -118,6 +118,10 @@ export function Sidebar({
           )}
         </NavSection>
         <NavSection title={LIBRARY_COPY.collections}>
+          {signedIn && <CollectionDialog />}
+          {!collections.length && (
+            <p className="py-1 text-small text-muted">No collections yet</p>
+          )}
           {collections.map((collection) =>
             navItem(
               ROUTES.collection(collection.id),
@@ -127,6 +131,9 @@ export function Sidebar({
           )}
         </NavSection>
         <NavSection title={LIBRARY_COPY.tags}>
+          {!tags.length && (
+            <p className="py-1 text-small text-muted">No tags yet</p>
+          )}
           <div className="mt-1 flex max-w-40 flex-wrap gap-2">
             {primaryTags.map(tagLink)}
           </div>
@@ -147,20 +154,24 @@ export function Sidebar({
       </nav>
       <div className="flex items-center justify-between gap-2">
         <div>
-          <p className="text-small text-secondary">
-            {signedIn ? LIBRARY_COPY.account : LIBRARY_COPY.demo}
-          </p>
-          <p className="text-label text-muted">{LIBRARY_COPY.storage}</p>
+          {signedIn && (
+            <details className="text-body">
+              <summary className="cursor-pointer rounded-sm">Account</summary>
+              <div className="mt-2 grid gap-2">
+                <Link
+                  href={ROUTES.settings}
+                  onClick={onNavigate}
+                  className="text-link underline underline-offset-4"
+                >
+                  Settings
+                </Link>
+                <SignOutButton />
+              </div>
+            </details>
+          )}
         </div>
         <ThemeToggle />
       </div>
-      {signedIn && (
-        <form action={signOut}>
-          <Button type="submit" variant="secondary">
-            {LIBRARY_COPY.signOut}
-          </Button>
-        </form>
-      )}
     </aside>
   );
 }

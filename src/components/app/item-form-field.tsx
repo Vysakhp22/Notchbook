@@ -1,5 +1,8 @@
 import { FORM_COPY } from "@/lib/library-copy";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { notify } from "@/lib/notify";
+import { readGitHubPreview } from "@/lib/supabase/github-preview";
 import type { UseFormRegisterReturn } from "react-hook-form";
 import {
   fieldAccessibility,
@@ -23,23 +26,54 @@ type ItemFormFieldProps = {
   url: string;
 };
 
-function LinkPreview({ value, example }: { value: string; example: string }) {
-  const preview = getLinkPreview(value || example);
-
+function LinkPreview({ value }: { value: string }) {
+  const preview = getLinkPreview(value);
+  const [details, setDetails] = useState<{
+    title: string;
+    description: string | null;
+  } | null>(null);
+  const [loading, setLoading] = useState(false);
   if (!preview) return null;
 
   return (
     <div className="grid min-w-0 gap-2">
       <p className="text-label font-semibold text-link uppercase">
-        {value ? FORM_COPY.preview : FORM_COPY.previewExample} · {preview.kind}
+        {FORM_COPY.preview} · {preview.kind}
       </p>
       <div className="grid gap-2 rounded-md border border-border bg-raised p-4 wrap-anywhere">
         <p className="text-label font-semibold text-link uppercase">
           {preview.host}
         </p>
-        <p className="font-medium">{preview.title}</p>
-        {preview.description && (
-          <p className="text-small text-secondary">{preview.description}</p>
+        <p className="font-medium">{details?.title ?? preview.title}</p>
+        {details?.description && (
+          <p className="text-small text-secondary">{details.description}</p>
+        )}
+        {preview.kind === "GitHub repository" && !details && (
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={loading}
+            onClick={async () => {
+              setLoading(true);
+              try {
+                const result = await readGitHubPreview(value);
+                if (result) setDetails(result);
+                else
+                  notify.error(
+                    "Could not load repository details. You can still save the link.",
+                  );
+              } catch (error) {
+                notify.error(
+                  "Could not load repository details. You can still save the link.",
+                  error,
+                );
+              } finally {
+                setLoading(false);
+              }
+            }}
+          >
+            {loading ? "Loading repository…" : "Load repository details"}
+          </Button>
         )}
       </div>
     </div>
@@ -103,9 +137,7 @@ export function ItemFormField({
       <FormField id={id} label={field.label} error={error}>
         {control}
       </FormField>
-      {field.control === "url" && (
-        <LinkPreview value={url} example={field.placeholder ?? ""} />
-      )}
+      {field.control === "url" && <LinkPreview key={url} value={url} />}
     </>
   );
 }

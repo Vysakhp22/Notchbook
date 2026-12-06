@@ -60,7 +60,6 @@ export function Home({ view }: { view?: HomeView }) {
             title={view ? LIBRARY_COPY.savedItems : LABELS.favorites}
             items={favorites}
             viewAll={view ? undefined : ROUTES.favorites}
-            preview={!view && filter === "all"}
           />
         )}
         {showRecent && (
@@ -68,19 +67,24 @@ export function Home({ view }: { view?: HomeView }) {
             title={view ? LIBRARY_COPY.recentItems : LABELS.recent}
             items={recent}
             viewAll={view ? undefined : ROUTES.recent}
-            preview={!view && filter === "all"}
           />
         )}
         {!showFavorites && !showRecent && (
           <EmptyState
             title={
               filter === "all"
-                ? LIBRARY_COPY.emptyTitle
+                ? view === "favorites"
+                  ? "No favorites yet"
+                  : view === "recent"
+                    ? "No recent items yet"
+                    : LIBRARY_COPY.emptyTitle
                 : LIBRARY_COPY.filteredTitle
             }
             description={
               filter === "all"
-                ? LIBRARY_COPY.emptyDescription
+                ? view === "favorites"
+                  ? "Save an item to add it to your favorites."
+                  : LIBRARY_COPY.emptyDescription
                 : LIBRARY_COPY.filteredDescription
             }
             action={filter === "all"}

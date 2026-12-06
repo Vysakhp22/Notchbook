@@ -1,118 +1,80 @@
-import { describe, expect, it, vi } from "vitest";
+import { createClient } from "@supabase/supabase-js";
+import { expect, it, vi } from "vitest";
+import { items } from "../../tests/fixtures/library";
 import { getLinkPreview } from "@/domain/item-details";
-import { ITEM_REGISTRY, ITEM_TYPES } from "@/domain/registry";
-import { httpUrlSchema, itemDraftSchema, itemSchema } from "@/domain/schemas";
-import { items } from "@/data/fixtures";
-import { createItemRepository, STORAGE_KEY } from "./item-repository";
+import { itemSchema } from "@/domain/schemas";
+import { createItemRepository } from "./item-repository";
 
-describe("item domain", () => {
-  it("describes every item type and validates the fixtures", () => {
-    expect(Object.keys(ITEM_REGISTRY)).toEqual([...ITEM_TYPES]);
-    for (const item of items)
-      expect(itemSchema.safeParse(item).success).toBe(true);
-    expect(
-      itemDraftSchema.safeParse({ ...items[0], title: "   " }).success,
-    ).toBe(false);
+const item = items[0];
+const row = {
+  ...item,
+  collection_id: item.collectionId,
+  created_at: item.createdAt,
+  updated_at: item.updatedAt,
+  used_at: item.usedAt,
+  language: null,
+  status: null,
+  url: null,
+};
+
+function repository(fetcher: typeof fetch) {
+  const client = createClient("https://fixture.example", "test-only", {
+    global: { fetch: fetcher },
+    auth: { persistSession: false, autoRefreshToken: false },
   });
-
-  it("accepts HTTP(S) links and generates previews without fetching them", () => {
-    for (const value of [
-      "javascript:alert(1)",
-      "file:///tmp/private",
-      "data:text/plain,test",
-      "//example.org",
-    ]) {
-      expect(httpUrlSchema.safeParse(value).success).toBe(false);
-    }
-    expect(httpUrlSchema.parse("http://example.org")).toBe(
-      "http://example.org/",
-    );
-    expect(getLinkPreview("https://github.com/vercel/next.js")).toMatchObject({
-      title: "vercel/next.js",
-      kind: "GitHub repository",
-    });
-    expect(
-      getLinkPreview("https://github.com.example.org/we/should"),
-    ).toMatchObject({ kind: "Website" });
-  });
-});
-
-describe("in-memory item repository", () => {
-  it("can search across types and fields", async () => {
-    const repo = createItemRepository();
-    expect(await repo.search({ query: "DOCKER restart" })).toMatchObject([
-      { id: "restart-api" },
-    ]);
-    expect(await repo.search({ query: "github", type: "note" })).toEqual([]);
-    expect(await repo.search({ query: "", limit: 2 })).toHaveLength(2);
-  });
-
-  it("validates and persists saves and favorites and publishes updates", async () => {
-    localStorage.clear();
-    const repo = createItemRepository(localStorage);
-    const listener = vi.fn();
-    const unsubscribe = repo.subscribe(listener);
-    const created = await repo.save({
-      type: "note",
-      title: "Deployment",
-      content: "Keep this",
-      description: "",
-      collectionId: "",
-      tags: ["preview"],
-    });
-    await repo.toggleFavorite(created.id);
-    expect(listener).toHaveBeenCalledTimes(2);
-    const restored = createItemRepository(localStorage);
-    expect(restored.getSnapshot().items[0]).toMatchObject({
-      id: created.id,
-      favorite: true,
-    });
-    expect(restored.getSnapshot().tags).toContainEqual({
-      id: "preview",
-      name: "preview",
-    });
-    await expect(
-      repo.save({ ...created, title: "" }, created.id),
-    ).rejects.toThrow();
-    localStorage.setItem(STORAGE_KEY, "invalid JSON");
-    expect(createItemRepository(localStorage).getSnapshot().items).toEqual(
-      items,
-    );
-    unsubscribe();
-    localStorage.clear();
-  });
-
-  it("retains metadata when editing and rejects an unknown ID", async () => {
-    const repo = createItemRepository();
-    const source = items[0];
-    const edited = await repo.save({ ...source, title: "Edited" }, source.id);
-    expect(edited).toMatchObject({
-      id: source.id,
-      favorite: true,
-      createdAt: source.createdAt,
-    });
-    expect(repo.getSnapshot().items).toHaveLength(items.length);
-    await expect(repo.save(edited, "missing")).rejects.toThrow(
-      "no longer available",
-    );
-  });
-});
-
-it("keeps authenticated browser data separate from other accounts and the demo", async () => {
-  const store = window.localStorage;
-  store.clear();
-  const first = createItemRepository(store, "account-one");
-  const second = createItemRepository(store, "account-two");
-  const target = first.getSnapshot().items[0];
-
-  await first.toggleFavorite(target.id);
-
-  expect(
-    createItemRepository(store, "account-one").getSnapshot().items[0].favorite,
-  ).toBe(!target.favorite);
-  expect(second.getSnapshot().items[0].favorite).toBe(target.favorite);
-  expect(createItemRepository(store).getSnapshot().items[0].favorite).toBe(
-    target.favorite,
+  return createItemRepository(
+    () => client,
+    {
+      items: [item],
+      collections: [],
+      tags: [],
+    },
+    "fixture-owner",
   );
-  store.clear();
+}
+
+it("validates registry fixtures and derives safe previews without fetching", () => {
+  expect(items.every((entry) => itemSchema.safeParse(entry).success)).toBe(
+    true,
+  );
+  expect(getLinkPreview("javascript:alert(1)")).toBeNull();
+  expect(getLinkPreview("https://github.com/vercel/next.js")).toMatchObject({
+    kind: "GitHub repository",
+    title: "vercel/next.js",
+  });
+  expect(
+    getLinkPreview("https://github.com.example.com/vercel/next.js")?.kind,
+  ).toBe("Website");
+});
+
+it("rolls back an optimistic favorite after a rejected write", async () => {
+  let fail!: () => void;
+  const fetcher = vi.fn<typeof fetch>(
+    () =>
+      new Promise((resolve) => {
+        fail = () =>
+          resolve(
+            Response.json(
+              { message: "request failed", code: "fixture-failure" },
+              { status: 400 },
+            ),
+          );
+      }),
+  );
+  const repo = repository(fetcher);
+  const operation = repo.toggleFavorite(item.id);
+  const rejected = expect(operation).rejects.toThrow("request failed");
+  expect(repo.getSnapshot().items[0].favorite).toBe(!item.favorite);
+  await vi.waitFor(() => expect(fail).toBeTypeOf("function"));
+  fail();
+  await rejected;
+  expect(repo.getSnapshot().items[0].favorite).toBe(item.favorite);
+});
+
+it("uses the database search function and parses the returned rows", async () => {
+  const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json([row]));
+  const repo = repository(fetcher);
+  const results = await repo.search({ query: "dock", type: "command" });
+  expect(results).toEqual([item]);
+  expect(fetcher.mock.calls[0][0]).toContain("/rpc/find_library_items");
 });

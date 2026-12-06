@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { collections, items, tags } from "@/data/fixtures";
+import { collections, items, tags } from "../../tests/fixtures/library";
 import { Logo } from "./app/branding";
 import { FilterChips } from "./app/filter-chips";
 import { CopyButton } from "./app/item-actions";

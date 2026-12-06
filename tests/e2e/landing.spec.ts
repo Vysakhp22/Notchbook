@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-test("previews search, links to the library, and serves social metadata", async ({
+test("shows an illustrated preview, links to the library, and serves social metadata", async ({
   page,
   request,
 }) => {
@@ -21,10 +21,10 @@ test("previews search, links to the library, and serves social metadata", async 
     "href",
     /\/icon.svg/,
   );
-  const input = page.getByRole("searchbox");
-  await input.fill("Kubernetes");
-  const preview = page.getByRole("region", { name: "Product preview" });
-  await expect(preview.getByText("Kubernetes networking")).toBeVisible();
+  const preview = page.getByRole("region", {
+    name: "Illustrated product preview",
+  });
+  await expect(preview.getByText("Start the development server")).toBeVisible();
   const violations = (await new AxeBuilder({ page }).analyze()).violations;
   expect(
     violations.map((issue) => ({
@@ -33,8 +33,6 @@ test("previews search, links to the library, and serves social metadata", async 
     })),
   ).toEqual([]);
   await page.getByRole("link", { name: "Explore the product" }).click();
-  await expect(page).toHaveURL(/\/app$/);
-  await expect(
-    page.getByRole("heading", { name: "Find what you saved." }),
-  ).toBeVisible();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole("heading", { name: "Log in" })).toBeVisible();
 });

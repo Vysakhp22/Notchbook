@@ -10,35 +10,27 @@ import {
 import {
   createItemRepository,
   type ItemRepository,
+  type ItemSnapshot,
 } from "@/lib/item-repository";
 
-const RepositoryContext = createContext<{
-  repository: ItemRepository;
-  signedIn: boolean;
-} | null>(null);
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
-function storage() {
-  try {
-    return typeof window === "undefined" ? undefined : window.localStorage;
-  } catch {
-    return undefined;
-  }
-}
+const RepositoryContext = createContext<ItemRepository | null>(null);
 
 export function RepositoryProvider({
   children,
-  accountId,
+  initial,
+  ownerId,
 }: {
   children: ReactNode;
-  accountId?: string;
+  initial: ItemSnapshot;
+  ownerId: string;
 }) {
   const [repository] = useState(() =>
-    createItemRepository(storage(), accountId),
+    createItemRepository(createSupabaseBrowserClient, initial, ownerId),
   );
   return (
-    <RepositoryContext.Provider
-      value={{ repository, signedIn: Boolean(accountId) }}
-    >
+    <RepositoryContext.Provider value={repository}>
       {children}
     </RepositoryContext.Provider>
   );
@@ -51,15 +43,15 @@ function useRepositoryContext() {
 }
 
 export function useRepository() {
-  return useRepositoryContext().repository;
+  return useRepositoryContext();
 }
 
 export function useLibrary() {
-  const { repository, signedIn } = useRepositoryContext();
+  const repository = useRepositoryContext();
   const library = useSyncExternalStore(
     repository.subscribe,
     repository.getSnapshot,
     repository.getServerSnapshot,
   );
-  return { library, repository, signedIn };
+  return { library, repository };
 }

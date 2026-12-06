@@ -14,6 +14,7 @@ export const ROUTES = {
   authCallback: (flow: "confirm" | "recover") => `/auth/callback/${flow}`,
   app: "/app",
   newItem: "/app/items/new",
+  settings: "/app/settings",
   favorites: "/app?view=favorites",
   recent: "/app?view=recent",
   edit: (id: string) => `/app/items/${encodeURIComponent(id)}/edit`,

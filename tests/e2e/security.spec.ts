@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-test("serves restrictive browser headers on public and library routes", async ({
+test("serves restrictive browser headers on public routes", async ({
   request,
 }) => {
   const nonces = new Set<string>();
-  for (const path of ["/", "/login", "/app", "/app/items/new"]) {
+  for (const path of ["/", "/login", "/signup", "/forgot-password"]) {
     const response = await request.get(path);
     expect(response.ok()).toBe(true);
     const headers = response.headers();
@@ -30,7 +30,7 @@ test("serves restrictive browser headers on public and library routes", async ({
   expect(nonces.size).toBe(4);
 });
 
-test("keeps demo auth inputs disabled without hydration", async ({
+test("keeps auth inputs disabled without hydration", async ({
   browser,
   baseURL,
 }) => {
@@ -51,7 +51,7 @@ test("keeps demo auth inputs disabled without hydration", async ({
   }
 });
 
-test("hydrates the public page and library without CSP violations", async ({
+test("hydrates the public page and login without CSP violations", async ({
   page,
 }) => {
   const violations: string[] = [];
@@ -67,11 +67,7 @@ test("hydrates the public page and library without CSP violations", async ({
     });
   });
   await page.goto("/");
-  await expect(page.getByRole("searchbox")).toBeVisible();
-  await page.getByRole("searchbox").fill("docker");
   await page.getByRole("link", { name: "Explore the product" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Find what you saved." }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Log in" })).toBeVisible();
   expect(violations).toEqual([]);
 });

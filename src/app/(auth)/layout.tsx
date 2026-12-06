@@ -17,15 +17,6 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           </p>
           <p className="text-display font-semibold">{AUTH_COPY.railTitle}</p>
           <p className="text-secondary">{AUTH_COPY.railDescription}</p>
-          <div className="mt-6 grid gap-3 rounded-lg bg-raised p-6">
-            <p className="text-label font-semibold text-link uppercase">
-              {AUTH_COPY.proofLabel}
-            </p>
-            <p className="font-medium">{AUTH_COPY.proofTitle}</p>
-            <code className="font-mono text-code wrap-anywhere text-secondary">
-              {AUTH_COPY.proofCommand}
-            </code>
-          </div>
         </div>
       </header>
       <main className="grid min-w-0 place-items-center px-6 py-10 sm:px-12 lg:py-16">

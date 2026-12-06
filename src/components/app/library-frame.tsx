@@ -36,10 +36,10 @@ export function LibraryFrame({
   view?: string;
 }) {
   const path = usePathname();
-  const { library, signedIn } = useLibrary();
+  const { library } = useLibrary();
   const openSearch = useOpenSearch();
   const nav = {
-    signedIn,
+    signedIn: true,
     path,
     view,
     collections: library.collections,

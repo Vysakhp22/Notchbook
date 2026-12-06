@@ -1,5 +1,6 @@
 "use client";
 
+import { notify } from "@/lib/notify";
 import { SEARCH_COPY } from "@/lib/library-copy";
 import { Command } from "cmdk";
 import { Search } from "lucide-react";
@@ -39,18 +40,25 @@ export function SearchDialog({
 
   useEffect(() => {
     let current = true;
-    repository
-      .search({ query, type: filter === "all" ? undefined : filter })
-      .then((items) => {
-        if (current) {
-          setResults(items);
-        }
-      })
-      .catch(() => {
-        if (current) setFailed(true);
-      });
+    const timer = window.setTimeout(() => {
+      repository
+        .search({ query, type: filter === "all" ? undefined : filter })
+        .then((items) => {
+          if (current) {
+            setResults(items);
+            setFailed(false);
+          }
+        })
+        .catch((error: unknown) => {
+          if (current) {
+            setFailed(true);
+            notify.error(SEARCH_COPY.failure, error);
+          }
+        });
+    }, 180);
     return () => {
       current = false;
+      clearTimeout(timer);
     };
   }, [repository, library.items, query, filter]);
 
