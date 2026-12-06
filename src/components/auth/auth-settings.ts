@@ -7,24 +7,49 @@ const password = z
   .min(LIMITS.passwordMin, `Use at least ${LIMITS.passwordMin} characters.`)
   .max(LIMITS.passwordMax);
 
-function authSchema(requiresPassword: boolean) {
+export type AuthMode = "login" | "signup" | "forgot" | "reset";
+
+function authSchema(mode: AuthMode) {
   return z
-    .object({ email, password: z.string().optional() })
-    .transform((data, context) => {
-      if (!requiresPassword) return { email: data.email };
-      const result = password.safeParse(data.password ?? "");
-      if (result.success) return { email: data.email, password: result.data };
-      context.addIssue({
-        code: "custom",
-        path: ["password"],
-        message: result.error.issues[0].message,
-      });
-      return z.NEVER;
+    .object({ email: z.string().optional(), password: z.string().optional() })
+    .transform((values, context) => {
+      const address = email.safeParse(values.email ?? "");
+      const passphrase = password.safeParse(values.password ?? "");
+      if (mode !== "reset" && !address.success) {
+        context.addIssue({
+          code: "custom",
+          path: ["email"],
+          message: address.error.issues[0].message,
+        });
+      }
+      if (mode !== "forgot" && !passphrase.success) {
+        context.addIssue({
+          code: "custom",
+          path: ["password"],
+          message: passphrase.error.issues[0].message,
+        });
+      }
+      return {
+        ...(mode !== "reset" && address.success ? { email: address.data } : {}),
+        ...(mode !== "forgot" && passphrase.success
+          ? { password: passphrase.data }
+          : {}),
+      };
     });
 }
 
-export type AuthMode = "login" | "signup" | "forgot";
 export const authSettings = {
+  reset: {
+    eyebrow: "Account recovery",
+    title: "Reset password",
+    description: "Choose a new password for your Notchbook account.",
+    action: "Update password",
+    alternateText: "Need another link?",
+    alternateLabel: "Request a reset",
+    alternateHref: ROUTES.forgot,
+    feedback: "",
+    schema: authSchema("reset"),
+  },
   login: {
     eyebrow: "Welcome to Notchbook",
     title: "Log in",
@@ -35,7 +60,7 @@ export const authSettings = {
     alternateHref: ROUTES.signup,
     feedback:
       "Your form is valid. Log in will be available when authentication is connected.",
-    schema: authSchema(true),
+    schema: authSchema("login"),
   },
   signup: {
     eyebrow: "A library of your own",
@@ -47,7 +72,7 @@ export const authSettings = {
     alternateHref: ROUTES.login,
     feedback:
       "Your form is valid. Account creation will be available when authentication is connected.",
-    schema: authSchema(true),
+    schema: authSchema("signup"),
   },
   forgot: {
     eyebrow: "Get back to your library",
@@ -59,6 +84,6 @@ export const authSettings = {
     alternateHref: ROUTES.login,
     feedback:
       "Your form is valid. Reset emails will be available when authentication is connected.",
-    schema: authSchema(false),
+    schema: authSchema("forgot"),
   },
 } as const;

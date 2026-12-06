@@ -45,10 +45,13 @@ function withItems(current: readonly Item[]): ItemSnapshot {
   return { items: current, collections, tags: [...known.values()] };
 }
 
-function readStorage(storage?: Storage, payload?: string | null) {
+function readStorage(
+  storageKey: string,
+  storage?: Storage,
+  payload?: string | null,
+) {
   try {
-    const json =
-      payload === undefined ? storage?.getItem(STORAGE_KEY) : payload;
+    const json = payload === undefined ? storage?.getItem(storageKey) : payload;
     if (!json) return undefined;
     const result = storageSchema.safeParse(JSON.parse(json));
     return result.success ? result.data : undefined;
@@ -57,9 +60,13 @@ function readStorage(storage?: Storage, payload?: string | null) {
   }
 }
 
-export function createItemRepository(storage?: Storage): ItemRepository {
+export function createItemRepository(
+  storage?: Storage,
+  accountId?: string,
+): ItemRepository {
+  const storageKey = accountId ? `${STORAGE_KEY}:${accountId}` : STORAGE_KEY;
   const listeners = new Set<Listener>();
-  let snapshot = withItems(readStorage(storage) ?? items);
+  let snapshot = withItems(readStorage(storageKey, storage) ?? items);
 
   function publish(next: readonly Item[]) {
     snapshot = withItems(next);
@@ -67,12 +74,12 @@ export function createItemRepository(storage?: Storage): ItemRepository {
   }
 
   function latest() {
-    return readStorage(storage) ?? snapshot.items;
+    return readStorage(storageKey, storage) ?? snapshot.items;
   }
 
   function persist(next: readonly Item[]) {
     try {
-      storage?.setItem(STORAGE_KEY, JSON.stringify(next));
+      storage?.setItem(storageKey, JSON.stringify(next));
     } catch {
       // Keep demo edits available in memory when local storage is unavailable.
       storage = undefined;
@@ -83,9 +90,9 @@ export function createItemRepository(storage?: Storage): ItemRepository {
   function sync(event: StorageEvent) {
     if (
       event.storageArea === storage &&
-      (event.key === STORAGE_KEY || event.key === null)
+      (event.key === storageKey || event.key === null)
     ) {
-      publish(readStorage(storage, event.newValue) ?? items);
+      publish(readStorage(storageKey, storage, event.newValue) ?? items);
     }
   }
 

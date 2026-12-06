@@ -1,3 +1,5 @@
+import { signOut } from "@/lib/supabase/auth-actions";
+import { Button } from "@/components/ui/button";
 import { LIBRARY_COPY } from "@/lib/library-copy";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -9,6 +11,7 @@ import { ThemeToggle } from "@/components/theme";
 import { Logo } from "./branding";
 
 export type SidebarProps = {
+  signedIn?: boolean;
   path: string;
   view?: string;
   collections: readonly Collection[];
@@ -69,6 +72,7 @@ export function TagChip({
 }
 
 export function Sidebar({
+  signedIn,
   path,
   view,
   collections,
@@ -143,11 +147,20 @@ export function Sidebar({
       </nav>
       <div className="flex items-center justify-between gap-2">
         <div>
-          <p className="text-small text-secondary">{LIBRARY_COPY.demo}</p>
+          <p className="text-small text-secondary">
+            {signedIn ? LIBRARY_COPY.account : LIBRARY_COPY.demo}
+          </p>
           <p className="text-label text-muted">{LIBRARY_COPY.storage}</p>
         </div>
         <ThemeToggle />
       </div>
+      {signedIn && (
+        <form action={signOut}>
+          <Button type="submit" variant="secondary">
+            {LIBRARY_COPY.signOut}
+          </Button>
+        </form>
+      )}
     </aside>
   );
 }

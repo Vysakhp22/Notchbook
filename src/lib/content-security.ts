@@ -1,4 +1,4 @@
-export function contentSecurityPolicy(nonce?: string) {
+export function contentSecurityPolicy(nonce?: string, supabaseOrigin?: string) {
   const development = process.env.NODE_ENV === "development";
   const scripts = nonce
     ? `'self' 'nonce-${nonce}' 'strict-dynamic'${development ? " 'unsafe-eval'" : ""}`
@@ -11,7 +11,7 @@ export function contentSecurityPolicy(nonce?: string) {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self'",
-    `connect-src 'self'${development ? " ws:" : ""}`,
+    `connect-src 'self'${supabaseOrigin ? ` ${supabaseOrigin}` : ""}${development ? " ws:" : ""}`,
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'self'",

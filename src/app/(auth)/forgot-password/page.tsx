@@ -1,8 +1,9 @@
+import { supabaseConfig } from "@/lib/supabase/config";
 import type { Metadata } from "next";
 import { AuthForm } from "@/components/auth/auth-form";
 
 export const metadata: Metadata = { title: "Forgot password" };
 
 export default function ForgotPasswordPage() {
-  return <AuthForm mode="forgot" />;
+  return <AuthForm mode="forgot" enabled={Boolean(supabaseConfig)} />;
 }

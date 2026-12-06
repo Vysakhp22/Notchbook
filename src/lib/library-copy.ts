@@ -19,6 +19,8 @@ export const LIBRARY_COPY = {
   search: "Search",
   saved: "Saved",
   save: "Save",
+  account: "Signed in",
+  signOut: "Sign out",
   demo: "Demo workspace",
   storage: "Stored in this browser",
   favoriteLabel: "to favorites",
