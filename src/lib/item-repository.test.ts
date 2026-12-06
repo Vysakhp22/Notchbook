@@ -97,3 +97,22 @@ describe("in-memory item repository", () => {
     );
   });
 });
+
+it("keeps authenticated browser data separate from other accounts and the demo", async () => {
+  const store = window.localStorage;
+  store.clear();
+  const first = createItemRepository(store, "account-one");
+  const second = createItemRepository(store, "account-two");
+  const target = first.getSnapshot().items[0];
+
+  await first.toggleFavorite(target.id);
+
+  expect(
+    createItemRepository(store, "account-one").getSnapshot().items[0].favorite,
+  ).toBe(!target.favorite);
+  expect(second.getSnapshot().items[0].favorite).toBe(target.favorite);
+  expect(createItemRepository(store).getSnapshot().items[0].favorite).toBe(
+    target.favorite,
+  );
+  store.clear();
+});

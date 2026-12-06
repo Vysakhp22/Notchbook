@@ -12,7 +12,10 @@ import {
   type ItemRepository,
 } from "@/lib/item-repository";
 
-const RepositoryContext = createContext<ItemRepository | null>(null);
+const RepositoryContext = createContext<{
+  repository: ItemRepository;
+  signedIn: boolean;
+} | null>(null);
 
 function storage() {
   try {
@@ -22,27 +25,41 @@ function storage() {
   }
 }
 
-export function RepositoryProvider({ children }: { children: ReactNode }) {
-  const [repository] = useState(() => createItemRepository(storage()));
+export function RepositoryProvider({
+  children,
+  accountId,
+}: {
+  children: ReactNode;
+  accountId?: string;
+}) {
+  const [repository] = useState(() =>
+    createItemRepository(storage(), accountId),
+  );
   return (
-    <RepositoryContext.Provider value={repository}>
+    <RepositoryContext.Provider
+      value={{ repository, signedIn: Boolean(accountId) }}
+    >
       {children}
     </RepositoryContext.Provider>
   );
 }
 
+function useRepositoryContext() {
+  const context = useContext(RepositoryContext);
+  if (!context) throw new Error("The library repository is unavailable.");
+  return context;
+}
+
 export function useRepository() {
-  const repository = useContext(RepositoryContext);
-  if (!repository) throw new Error("The library repository is unavailable.");
-  return repository;
+  return useRepositoryContext().repository;
 }
 
 export function useLibrary() {
-  const repository = useRepository();
+  const { repository, signedIn } = useRepositoryContext();
   const library = useSyncExternalStore(
     repository.subscribe,
     repository.getSnapshot,
     repository.getServerSnapshot,
   );
-  return { library, repository };
+  return { library, repository, signedIn };
 }

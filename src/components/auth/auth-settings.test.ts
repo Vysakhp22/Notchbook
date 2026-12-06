@@ -27,3 +27,14 @@ it("validates email addresses and requires passwords for login and signup", () =
     }).success,
   ).toBe(true);
 });
+
+it("validates a new password without requiring an email on recovery", () => {
+  expect(
+    authSettings.reset.schema.safeParse({ password: "short" }).success,
+  ).toBe(false);
+  expect(
+    authSettings.reset.schema.parse({ password: "a strong password" }),
+  ).toEqual({
+    password: "a strong password",
+  });
+});

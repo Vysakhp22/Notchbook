@@ -10,6 +10,8 @@ export const ROUTES = {
   login: "/login",
   signup: "/signup",
   forgot: "/forgot-password",
+  reset: "/reset-password",
+  authCallback: (flow: "confirm" | "recover") => `/auth/callback/${flow}`,
   app: "/app",
   newItem: "/app/items/new",
   favorites: "/app?view=favorites",

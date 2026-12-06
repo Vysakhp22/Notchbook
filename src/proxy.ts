@@ -1,15 +1,18 @@
 import { randomBytes } from "node:crypto";
-import { NextResponse, type NextRequest } from "next/server";
+import { type NextRequest } from "next/server";
 import { contentSecurityPolicy } from "@/lib/content-security";
 
-export function proxy(request: NextRequest) {
+import { supabaseConfig } from "@/lib/supabase/config";
+import { refreshSupabaseSession } from "@/lib/supabase/session";
+
+export async function proxy(request: NextRequest) {
   const nonce = randomBytes(16).toString("base64");
-  const policy = contentSecurityPolicy(nonce);
+  const policy = contentSecurityPolicy(nonce, supabaseConfig?.url);
   const headers = new Headers(request.headers);
   headers.set("x-nonce", nonce);
   headers.set("Content-Security-Policy", policy);
 
-  const response = NextResponse.next({ request: { headers } });
+  const response = await refreshSupabaseSession(request, headers);
   response.headers.set("Content-Security-Policy", policy);
   return response;
 }
