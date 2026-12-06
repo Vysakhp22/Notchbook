@@ -14,6 +14,12 @@ test("shows an illustrated preview, links to the library, and serves social meta
   const social = await request.get("/opengraph-image");
   expect(social.ok()).toBe(true);
   expect(social.headers()["content-type"]).toContain("image/png");
+  const image = await social.body();
+  expect([image.readUInt32BE(16), image.readUInt32BE(20)]).toEqual([1200, 630]);
+  const sitemap = await request.get("/sitemap.xml");
+  expect(sitemap.ok()).toBe(true);
+  expect(sitemap.headers()["content-type"]).toContain("xml");
+  expect(await sitemap.text()).not.toMatch(/\/(app|login|signup)</);
   expect(await (await request.get("/robots.txt")).text()).toContain(
     "Disallow: /app",
   );

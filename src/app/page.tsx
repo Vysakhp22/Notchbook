@@ -7,10 +7,14 @@ import { ProductPreview } from "@/components/landing/product-preview";
 import { ThemeToggle } from "@/components/theme";
 import { Button } from "@/components/ui/button";
 import { PRODUCT, ROUTES } from "@/lib/constants";
+import { readSiteConfig } from "@/lib/env";
+
+const { indexable } = readSiteConfig();
 
 export const metadata: Metadata = {
   title: { absolute: `${PRODUCT.name} | ${PRODUCT.tagline}` },
   alternates: { canonical: ROUTES.landing },
+  robots: { index: indexable, follow: indexable },
   openGraph: {
     type: "website",
     title: PRODUCT.name,

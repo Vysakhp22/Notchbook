@@ -32,8 +32,7 @@ export async function readGitHubPreview(value: string) {
       title: result.data.full_name,
       description: result.data.description,
     };
-  } catch (error) {
-    if (process.env.NODE_ENV === "development") console.error(error);
+  } catch {
     return null;
   }
 }

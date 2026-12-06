@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { Notifications } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme";
 import { PRODUCT } from "@/lib/constants";
-import { env } from "@/lib/env";
+import { readSiteConfig } from "@/lib/env";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -15,7 +15,7 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(env.siteOrigin),
+  metadataBase: new URL(readSiteConfig().origin),
   title: { default: PRODUCT.name, template: `%s | ${PRODUCT.name}` },
   description: PRODUCT.description,
 };

@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import { AUTH_COPY } from "@/lib/marketing-copy";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/app/branding";
 import { ThemeToggle } from "@/components/theme";
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (

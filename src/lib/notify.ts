@@ -35,7 +35,6 @@ export const notify = {
     );
   },
   error(message: string, error?: unknown) {
-    if (process.env.NODE_ENV === "development" && error) console.error(error);
     if (
       error &&
       typeof error === "object" &&

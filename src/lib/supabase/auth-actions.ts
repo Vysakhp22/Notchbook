@@ -2,7 +2,7 @@
 
 import { authSettings } from "@/components/auth/auth-settings";
 import { ROUTES } from "@/lib/constants";
-import { env } from "@/lib/env";
+import { readSiteConfig } from "@/lib/env";
 import { z } from "@/lib/validation";
 import { supabaseConfig } from "./config";
 import { createSupabaseServerClient } from "./server";
@@ -11,7 +11,7 @@ type AuthFeedback = { message: string; error?: boolean; destination?: string };
 const modeSchema = z.enum(["login", "signup", "forgot", "reset"]);
 
 function callback(flow: "confirm" | "recover") {
-  return new URL(ROUTES.authCallback(flow), env.siteOrigin).href;
+  return new URL(ROUTES.authCallback(flow), readSiteConfig().origin).href;
 }
 
 export async function submitAuth(

@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { submitAuth } from "./auth-actions";
 
 const auth = vi.hoisted(() => ({
@@ -18,6 +18,7 @@ vi.mock("./server", () => ({
 }));
 
 beforeEach(() => vi.resetAllMocks());
+afterEach(() => vi.unstubAllEnvs());
 
 const credentials = {
   email: "reader@example.com",
@@ -41,7 +42,9 @@ it("routes successful password sign-ins into the library", async () => {
   expect(auth.signInWithPassword).toHaveBeenCalledWith(credentials);
 });
 
-it("sends emails to fixed confirmation and recovery callback routes", async () => {
+it("sends signup and password recovery emails to the configured live origin", async () => {
+  vi.stubEnv("VERCEL_ENV", undefined);
+  vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://notchbook.example");
   auth.signUp.mockResolvedValue({ data: { session: null }, error: null });
   auth.resetPasswordForEmail.mockResolvedValue({ error: { status: 404 } });
 
@@ -56,10 +59,10 @@ it("sends emails to fixed confirmation and recovery callback routes", async () =
 
   const [signupRequest] = auth.signUp.mock.calls[0];
   const [, recoveryRequest] = auth.resetPasswordForEmail.mock.calls[0];
-  expect(new URL(signupRequest.options.emailRedirectTo).pathname).toBe(
-    "/auth/callback/confirm",
+  expect(signupRequest.options.emailRedirectTo).toBe(
+    "https://notchbook.example/auth/callback/confirm",
   );
-  expect(new URL(recoveryRequest.redirectTo).pathname).toBe(
-    "/auth/callback/recover",
+  expect(recoveryRequest.redirectTo).toBe(
+    "https://notchbook.example/auth/callback/recover",
   );
 });
