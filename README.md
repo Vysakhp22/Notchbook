@@ -49,7 +49,7 @@ The DEV suite signs in as the two existing test users. It checks that the build 
 
 ## Deploy to Vercel
 
-Use the Next.js preset and Node 24. Set the three `NEXT_PUBLIC_*` variables from [`.env.example`](.env.example), apply the migrations to the deployment project, and configure Auth callbacks and email delivery. DEV test variables belong in local or dedicated test configuration.
+Follow the [Vercel deployment guide](docs/DEPLOYMENT.md) to set up the production database, configure Vercel and Supabase Auth, and smoke test the live site. Use the Next.js preset and Node 24. Production uses its own Supabase project, while Preview and Development use the dev project. [`.env.example`](.env.example) lists the app variables and local test settings.
 
 HTML renders per request so Next.js can apply script CSP nonces. The CSP allows browser database requests to the configured Supabase origin. GitHub repository details are fetched on demand from GitHub’s public API. Other links show details derived from the URL itself.
 
