@@ -1,5 +1,7 @@
+import { isDevelopment } from "./env";
+
 export function contentSecurityPolicy(nonce?: string, supabaseOrigin?: string) {
-  const development = process.env.NODE_ENV === "development";
+  const development = isDevelopment();
   const scripts = nonce
     ? `'self' 'nonce-${nonce}' 'strict-dynamic'${development ? " 'unsafe-eval'" : ""}`
     : "'none'";

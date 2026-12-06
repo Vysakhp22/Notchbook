@@ -23,6 +23,7 @@ test("serves restrictive browser headers on public routes", async ({
     nonces.add(nonce ?? "");
     expect(await response.text()).toContain(`nonce="${nonce}"`);
     expect(headers["x-content-type-options"]).toBe("nosniff");
+    expect(headers["x-frame-options"]).toBe("DENY");
     expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
     expect(headers["permissions-policy"]).toContain("camera=()");
     expect(headers["x-powered-by"]).toBeUndefined();
