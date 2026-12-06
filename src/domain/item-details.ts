@@ -36,10 +36,6 @@ export function getLinkPreview(value: string) {
     kind: github ? "GitHub repository" : "Website",
     host: url.hostname,
     title: github ? ref.join("/") : displayUrl(result.data),
-    description:
-      github && ref.join("/") === "vercel/next.js"
-        ? "The React framework for the web."
-        : "",
   };
 }
 

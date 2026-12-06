@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ITEM_REGISTRY } from "@/domain/registry";
 import { LABELS, PRODUCT, ROUTES } from "@/lib/constants";
 import { FilterChips, type TypeFilter } from "./filter-chips";
-import { AddItemButton, LibraryFrame } from "./library-frame";
+import { LibraryFrame } from "./library-frame";
 import { LibraryGrid } from "./library-grid";
 import { EmptyState, PageHeader } from "./page-parts";
 import { useLibrary } from "./repository-provider";
@@ -41,11 +41,6 @@ export function Home({ view }: { view?: HomeView }) {
           title={title}
           eyebrow={LIBRARY_COPY.eyebrow}
           hideMobileEyebrow
-          action={
-            <div className="hidden lg:block">
-              <AddItemButton />
-            </div>
-          }
         />
         <div className="grid min-w-0 gap-4 sm:gap-3">
           <SearchInput onOpen={openSearch} />
@@ -60,7 +55,6 @@ export function Home({ view }: { view?: HomeView }) {
             title={view ? LIBRARY_COPY.savedItems : LABELS.favorites}
             items={favorites}
             viewAll={view ? undefined : ROUTES.favorites}
-            preview={!view && filter === "all"}
           />
         )}
         {showRecent && (
@@ -68,19 +62,24 @@ export function Home({ view }: { view?: HomeView }) {
             title={view ? LIBRARY_COPY.recentItems : LABELS.recent}
             items={recent}
             viewAll={view ? undefined : ROUTES.recent}
-            preview={!view && filter === "all"}
           />
         )}
         {!showFavorites && !showRecent && (
           <EmptyState
             title={
               filter === "all"
-                ? LIBRARY_COPY.emptyTitle
+                ? view === "favorites"
+                  ? "No favorites yet"
+                  : view === "recent"
+                    ? "No recent items yet"
+                    : LIBRARY_COPY.emptyTitle
                 : LIBRARY_COPY.filteredTitle
             }
             description={
               filter === "all"
-                ? LIBRARY_COPY.emptyDescription
+                ? view === "favorites"
+                  ? "Save an item to add it to your favorites."
+                  : LIBRARY_COPY.emptyDescription
                 : LIBRARY_COPY.filteredDescription
             }
             action={filter === "all"}

@@ -3,8 +3,10 @@
 import { AUTH_COPY } from "@/lib/marketing-copy";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { notify } from "@/lib/notify";
 import { submitAuth } from "@/lib/supabase/auth-actions";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { fieldAccessibility, FormField, Input } from "@/components/ui/fields";
@@ -13,17 +15,15 @@ import { LIMITS, ROUTES } from "@/lib/constants";
 import { authSettings, type AuthMode } from "./auth-settings";
 
 type AuthValues = { email?: string; password?: string };
-const socialProviders = ["Google", "GitHub"] as const;
 
 export function AuthForm({
   mode,
-  enabled = false,
   notice = "",
 }: {
   mode: AuthMode;
-  enabled?: boolean;
   notice?: string;
 }) {
+  const router = useRouter();
   const hydrated = useHydrated();
   const settings = authSettings[mode];
   const [feedback, setFeedback] = useState(notice);
@@ -38,6 +38,9 @@ export function AuthForm({
     resolver: zodResolver(settings.schema),
   });
   const hasPassword = mode !== "forgot";
+  useEffect(() => {
+    if (notice) notify.error(notice);
+  }, [notice]);
 
   return (
     <div className="grid w-full max-w-field-width gap-6">
@@ -50,15 +53,21 @@ export function AuthForm({
         className="grid gap-4"
         noValidate
         onSubmit={handleSubmit(async (values) => {
-          setFailed(false);
-          if (enabled) {
+          try {
             const result = await submitAuth(mode, values);
             setFailed(Boolean(result.error));
             setFeedback(result.message);
-          } else {
-            setFeedback(settings.feedback);
+            if (result.error) notify.error(result.message);
+            else notify.success(result.message);
+            if (result.destination) router.replace(result.destination);
+          } catch (error) {
+            const message = "Could not reach Notchbook. Try again.";
+            setFeedback(message);
+            setFailed(true);
+            notify.error(message, error);
+          } finally {
+            if (hasPassword) resetField("password");
           }
-          if (hasPassword) resetField("password");
         })}
         onChange={() => {
           if (feedback) setFeedback("");
@@ -116,30 +125,10 @@ export function AuthForm({
             </Link>
           )}
           <Button type="submit" className="mt-2 justify-self-center">
-            {settings.action}
+            {isSubmitting ? "Please wait…" : settings.action}
           </Button>
         </fieldset>
       </form>
-      {!enabled && hasPassword && (
-        <div className="grid gap-2">
-          <p className="text-label font-medium text-muted uppercase">
-            {AUTH_COPY.socialHeading}
-          </p>
-          {socialProviders.map((provider) => (
-            <Button
-              key={provider}
-              variant="secondary"
-              onClick={() =>
-                setFeedback(
-                  `${AUTH_COPY.continueWith} ${provider} ${AUTH_COPY.authPending}`,
-                )
-              }
-            >
-              {AUTH_COPY.continueWith} {provider}
-            </Button>
-          ))}
-        </div>
-      )}
       {feedback && (
         <p
           role={failed ? "alert" : "status"}

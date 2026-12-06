@@ -80,7 +80,7 @@ export default function LandingPage() {
               <Button asChild>
                 <Link href={ROUTES.signup}>{LANDING_COPY.startFree}</Link>
               </Button>
-              <Button asChild variant="secondary">
+              <Button asChild variant="secondary" className="text-foreground">
                 <Link href={ROUTES.app}>{LANDING_COPY.explore}</Link>
               </Button>
             </div>
@@ -121,7 +121,7 @@ export default function LandingPage() {
             {LANDING_COPY.product}
           </a>
           <Link className={navLink} href={ROUTES.app}>
-            {LANDING_COPY.demoLibrary}
+            {LANDING_COPY.library}
           </Link>
         </nav>
         <p className="text-small text-muted">

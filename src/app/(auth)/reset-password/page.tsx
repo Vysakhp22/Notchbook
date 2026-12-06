@@ -12,5 +12,5 @@ export default async function ResetPasswordPage() {
   const supabase = await createSupabaseServerClient(false);
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims.sub) redirect(ROUTES.forgot);
-  return <AuthForm mode="reset" enabled />;
+  return <AuthForm mode="reset" />;
 }

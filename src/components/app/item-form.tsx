@@ -4,8 +4,10 @@ import { FORM_COPY, LIBRARY_COPY } from "@/lib/library-copy";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type KeyboardEvent, useEffect } from "react";
+import { type KeyboardEvent, useEffect, useRef } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import { Confirmation } from "@/components/ui/confirmation";
+import { notify } from "@/lib/notify";
 import { Button } from "@/components/ui/button";
 import {
   fieldAccessibility,
@@ -24,10 +26,13 @@ import { LABELS, ROUTES } from "@/lib/constants";
 import { FilterChips } from "./filter-chips";
 import { ItemFormField } from "./item-form-field";
 import { PageHeader } from "./page-parts";
+import { useSearchNavigationGuard } from "./search-provider";
 import { useLibrary } from "./repository-provider";
 
 export function ItemForm({ item }: { item?: Item }) {
   const router = useRouter();
+  const permitLeave = useRef(false);
+  const guardSearchNavigation = useSearchNavigationGuard();
   const { library, repository } = useLibrary();
   const {
     register,
@@ -37,7 +42,7 @@ export function ItemForm({ item }: { item?: Item }) {
     clearErrors,
     setError,
     control,
-    formState: { errors, isSubmitting },
+    formState: { errors, isDirty, isSubmitting },
   } = useForm<ItemFormValues, unknown, ItemDraft>({
     defaultValues: getFormValues(item),
     resolver: zodResolver(itemFormSchema),
@@ -52,16 +57,35 @@ export function ItemForm({ item }: { item?: Item }) {
     setFocus(definition.fields[0].name);
   }, [definition, setFocus]);
 
-  const submit = handleSubmit(async (draft) => {
+  useEffect(() => {
+    function confirmLeave(event: BeforeUnloadEvent) {
+      if (!isDirty || permitLeave.current) return;
+      event.preventDefault();
+    }
+    const unguard = guardSearchNavigation(
+      () =>
+        !isDirty || permitLeave.current || window.confirm(FORM_COPY.unsaved),
+    );
+    window.addEventListener("beforeunload", confirmLeave);
+    return () => {
+      unguard();
+      window.removeEventListener("beforeunload", confirmLeave);
+    };
+  }, [guardSearchNavigation, isDirty]);
+
+  async function saveDraft(draft: ItemDraft) {
     try {
       await repository.save(draft, item?.id);
+      notify.success(item ? "Item updated." : "Item created.");
+      if (draft.tags.join(",") !== (item?.tags ?? []).join(","))
+        notify.success("Tags updated.");
+      permitLeave.current = true;
       router.push(ROUTES.app);
-    } catch {
-      setError("root", {
-        message: FORM_COPY.saveError,
-      });
+    } catch (error) {
+      setError("root", { message: FORM_COPY.saveError });
+      notify.error(FORM_COPY.saveError, error);
     }
-  });
+  }
 
   function submitWithShortcut(event: KeyboardEvent<HTMLFormElement>) {
     if (
@@ -94,7 +118,7 @@ export function ItemForm({ item }: { item?: Item }) {
         />
         <form
           noValidate
-          onSubmit={submit}
+          onSubmit={(event) => void handleSubmit(saveDraft)(event)}
           onKeyDown={submitWithShortcut}
           className="grid min-w-0 gap-3"
         >
@@ -147,8 +171,43 @@ export function ItemForm({ item }: { item?: Item }) {
           )}
           <div className="mt-1 flex flex-wrap justify-between gap-2">
             <Button asChild variant="secondary">
-              <Link href={ROUTES.app}>{LABELS.cancel}</Link>
+              <Link
+                href={ROUTES.app}
+                onNavigate={(event) => {
+                  if (
+                    isDirty &&
+                    !permitLeave.current &&
+                    !window.confirm(FORM_COPY.unsaved)
+                  )
+                    event.preventDefault();
+                }}
+              >
+                {LABELS.cancel}
+              </Link>
             </Button>
+            {item && (
+              <Confirmation
+                label="Delete item"
+                title="Delete this item?"
+                description="You can undo this from the notification."
+                disabled={isSubmitting}
+                onConfirm={async () => {
+                  try {
+                    await repository.remove(item.id);
+                    notify.success("Item deleted.", () =>
+                      repository.restore(item.id),
+                    );
+                    permitLeave.current = true;
+                    router.replace(ROUTES.app);
+                  } catch (error) {
+                    notify.error(
+                      "Could not delete the item. Try again.",
+                      error,
+                    );
+                  }
+                }}
+              />
+            )}
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting
                 ? FORM_COPY.saving

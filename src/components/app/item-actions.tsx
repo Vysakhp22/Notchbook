@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { LIBRARY_COPY } from "@/lib/library-copy";
 import { LABELS } from "@/lib/constants";
+import { notify } from "@/lib/notify";
 import { cn } from "@/lib/utils";
 
 type CopyButtonProps = {
@@ -28,9 +29,11 @@ export function CopyButton({
     try {
       await navigator.clipboard.writeText(value);
       setFeedback(LABELS.copied);
+      notify.success("Copied to clipboard.");
       onCopy?.();
-    } catch {
+    } catch (error) {
       setFeedback(LABELS.copyFailed);
+      notify.error("Could not copy to clipboard.", error);
     }
     timer.current = setTimeout(() => setFeedback(""), feedbackDuration);
   }
@@ -58,15 +61,25 @@ export function FavoriteButton({
 }: {
   title: string;
   favorite: boolean;
-  onToggle: () => void;
+  onToggle: () => Promise<void>;
 }) {
+  const [pending, setPending] = useState(false);
   const label = favorite ? LIBRARY_COPY.saved : LIBRARY_COPY.save;
   return (
     <button
       type="button"
       aria-label={`${label} ${LIBRARY_COPY.favoriteLabel}: ${title}`}
       aria-pressed={favorite}
-      onClick={onToggle}
+      disabled={pending}
+      onClick={async () => {
+        if (pending) return;
+        setPending(true);
+        try {
+          await onToggle();
+        } finally {
+          setPending(false);
+        }
+      }}
       className={cn(
         "min-h-6 shrink-0 rounded-sm text-small hover:underline",
         favorite ? "text-link" : "text-muted",

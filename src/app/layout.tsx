@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
+import { Notifications } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme";
 import { PRODUCT } from "@/lib/constants";
 import { env } from "@/lib/env";
@@ -33,7 +34,10 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <body>
-        <ThemeProvider nonce={nonce}>{children}</ThemeProvider>
+        <ThemeProvider nonce={nonce}>
+          {children}
+          <Notifications />
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -136,11 +136,27 @@
 
 @keyframes feature-enter {
   from {
-    opacity: 0.85;
     transform: translateY(0.5rem);
   }
   to {
-    opacity: 1;
     transform: translateY(0);
+  }
+}
+
+.notchbook-toaster[data-sonner-toaster] {
+  --normal-bg: var(--surface);
+  --normal-text: var(--foreground);
+  --normal-border: var(--border);
+}
+
+.notchbook-toast [data-button] {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notchbook-toaster [data-sonner-toast] {
+    animation: none !important;
+    transition: none !important;
   }
 }

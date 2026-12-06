@@ -11,7 +11,7 @@ import { CopyButton, FavoriteButton } from "./item-actions";
 
 type ItemCardProps = {
   item: Item;
-  onFavorite: (id: string) => void;
+  onFavorite: (id: string) => Promise<void>;
   onUse?: (id: string) => void;
 };
 

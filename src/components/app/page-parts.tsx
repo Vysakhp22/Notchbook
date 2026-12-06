@@ -1,6 +1,5 @@
 import { BookOpen, type LucideIcon } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { LABELS, ROUTES } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
@@ -10,13 +9,11 @@ export function PageHeader({
   eyebrow,
   hideMobileEyebrow = false,
   description,
-  action,
 }: {
   title: string;
   eyebrow?: string;
   hideMobileEyebrow?: boolean;
   description?: string;
-  action?: ReactNode;
 }) {
   return (
     <header className="flex min-w-0 flex-wrap items-center justify-between gap-3">
@@ -36,7 +33,6 @@ export function PageHeader({
         </h1>
         {description && <p className="mt-1 text-secondary">{description}</p>}
       </div>
-      {action}
     </header>
   );
 }

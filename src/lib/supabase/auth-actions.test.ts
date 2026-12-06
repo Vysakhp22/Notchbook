@@ -35,9 +35,9 @@ it("validates input on the server before reaching Supabase", async () => {
 
 it("routes successful password sign-ins into the library", async () => {
   auth.signInWithPassword.mockResolvedValue({ error: null });
-  await expect(submitAuth("login", credentials)).rejects.toThrow(
-    "Redirect to /app",
-  );
+  await expect(submitAuth("login", credentials)).resolves.toMatchObject({
+    destination: "/app",
+  });
   expect(auth.signInWithPassword).toHaveBeenCalledWith(credentials);
 });
 

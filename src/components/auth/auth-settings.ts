@@ -47,7 +47,6 @@ export const authSettings = {
     alternateText: "Need another link?",
     alternateLabel: "Request a reset",
     alternateHref: ROUTES.forgot,
-    feedback: "",
     schema: authSchema("reset"),
   },
   login: {
@@ -58,8 +57,6 @@ export const authSettings = {
     alternateText: "New to Notchbook?",
     alternateLabel: "Sign up",
     alternateHref: ROUTES.signup,
-    feedback:
-      "Your form is valid. Log in will be available when authentication is connected.",
     schema: authSchema("login"),
   },
   signup: {
@@ -70,8 +67,6 @@ export const authSettings = {
     alternateText: "Already have an account?",
     alternateLabel: "Log in",
     alternateHref: ROUTES.login,
-    feedback:
-      "Your form is valid. Account creation will be available when authentication is connected.",
     schema: authSchema("signup"),
   },
   forgot: {
@@ -82,8 +77,6 @@ export const authSettings = {
     alternateText: "Remember your password?",
     alternateLabel: "Log in",
     alternateHref: ROUTES.login,
-    feedback:
-      "Your form is valid. Reset emails will be available when authentication is connected.",
     schema: authSchema("forgot"),
   },
 } as const;
