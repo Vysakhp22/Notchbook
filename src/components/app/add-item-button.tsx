@@ -22,7 +22,7 @@ export function AddItemButton({
           <Plus
             className={cn(
               "size-4",
-              !compact && "absolute end-full top-1/2 me-2 -translate-y-1/2",
+              !compact && "absolute inset-e-full top-1/2 me-2 -translate-y-1/2",
             )}
             aria-hidden="true"
           />
