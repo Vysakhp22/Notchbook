@@ -2,6 +2,7 @@ import { Plus } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { LABELS, ROUTES } from "@/lib/constants";
+import { cn } from "@/lib/utils";
 
 export function AddItemButton({
   compact = false,
@@ -17,8 +18,16 @@ export function AddItemButton({
       className="shadow-card motion-safe:transition-[filter,translate] motion-safe:active:translate-y-px"
     >
       <Link prefetch={false} href={ROUTES.newItem} onNavigate={onNavigate}>
-        <Plus className="size-4" aria-hidden="true" />
-        <span className={compact ? "sr-only" : undefined}>{LABELS.add}</span>
+        <span className="relative inline-flex items-center">
+          <Plus
+            className={cn(
+              "size-4",
+              !compact && "absolute end-full top-1/2 me-2 -translate-y-1/2",
+            )}
+            aria-hidden="true"
+          />
+          <span className={compact ? "sr-only" : undefined}>{LABELS.add}</span>
+        </span>
       </Link>
     </Button>
   );

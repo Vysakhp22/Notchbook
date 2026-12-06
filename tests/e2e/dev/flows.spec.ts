@@ -73,9 +73,20 @@ test("keeps sidebar actions accessible across themes and viewport sizes", async 
       await expect(
         sidebar.getByRole("link", { name: "Favorites" }),
       ).toHaveAttribute("aria-current", "page");
-      await expect(
-        sidebar.getByRole("link", { name: "Add item" }),
-      ).toHaveAttribute("href", "/app/items/new");
+      const addItem = sidebar.getByRole("link", { name: "Add item" });
+      await expect(addItem).toHaveAttribute("href", "/app/items/new");
+      const labelOffset = await addItem
+        .getByText("Add item", { exact: true })
+        .evaluate((label) => {
+          const labelBounds = label.getBoundingClientRect();
+          const buttonBounds = label.closest("a")!.getBoundingClientRect();
+          return Math.abs(
+            labelBounds.left +
+              labelBounds.width / 2 -
+              (buttonBounds.left + buttonBounds.width / 2),
+          );
+        });
+      expect(labelOffset).toBeLessThan(1);
       const account = sidebar.locator("summary").filter({ hasText: "Account" });
       await account.press("Enter");
       await expect(
@@ -100,7 +111,7 @@ test("keeps sidebar actions accessible across themes and viewport sizes", async 
         await expect(trigger).toBeFocused();
         await trigger.press("Enter");
       }
-      await sidebar.getByRole("link", { name: "Add item" }).press("Enter");
+      await addItem.press("Enter");
       await expect(page).toHaveURL(/\/app\/items\/new$/);
       await expect(
         page.getByRole("dialog", { name: "Workspace navigation" }),
