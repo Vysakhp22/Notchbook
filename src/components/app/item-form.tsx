@@ -1,20 +1,15 @@
 "use client";
 
-import { FORM_COPY, LIBRARY_COPY } from "@/lib/library-copy";
+import { COLLECTION_COPY, FORM_COPY, LIBRARY_COPY } from "@/lib/library-copy";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type KeyboardEvent, useEffect, useRef } from "react";
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Confirmation } from "@/components/ui/confirmation";
 import { notify } from "@/lib/notify";
 import { Button } from "@/components/ui/button";
-import {
-  fieldAccessibility,
-  FormField,
-  Input,
-  Select,
-} from "@/components/ui/fields";
+import { fieldAccessibility, FormField, Input } from "@/components/ui/fields";
 import {
   getFormValues,
   itemFormSchema,
@@ -28,16 +23,25 @@ import { ItemFormField } from "./item-form-field";
 import { PageHeader } from "./page-parts";
 import { useSearchNavigationGuard } from "./search-provider";
 import { useLibrary } from "./repository-provider";
+import { CollectionDialog } from "./collection-dialog";
+import { CollectionMove, moveItem } from "./collection-move";
+import { CollectionSelect } from "./collection-select";
 
-export function ItemForm({ item }: { item?: Item }) {
+export function ItemForm({ item: initialItem }: { item?: Item }) {
   const router = useRouter();
   const permitLeave = useRef(false);
   const guardSearchNavigation = useSearchNavigationGuard();
   const { library, repository } = useLibrary();
+  const item = initialItem
+    ? (library.items.find((entry) => entry.id === initialItem.id) ??
+      initialItem)
+    : undefined;
+  const [moving, setMoving] = useState(false);
   const {
     register,
     handleSubmit,
     setValue,
+    resetField,
     setFocus,
     clearErrors,
     setError,
@@ -47,7 +51,14 @@ export function ItemForm({ item }: { item?: Item }) {
     defaultValues: getFormValues(item),
     resolver: zodResolver(itemFormSchema),
   });
-  const [type, url] = useWatch({ name: ["type", "url"], control });
+  const [type, url, collectionId] = useWatch({
+    name: ["type", "url", "collectionId"],
+    control,
+  });
+  const collection = library.collections.find(({ id }) => id === collectionId);
+  const collectionHint = library.collections.length
+    ? undefined
+    : "item-collection-hint";
   const definition = ITEM_REGISTRY[type];
   const title = item
     ? `${FORM_COPY.edit} ${definition.label.toLowerCase()}`
@@ -75,8 +86,17 @@ export function ItemForm({ item }: { item?: Item }) {
 
   async function saveDraft(draft: ItemDraft) {
     try {
-      await repository.save(draft, item?.id);
+      if (moving) return;
+      const saved = await repository.save(
+        { ...draft, collectionId: collection?.id ?? "" },
+        item?.id,
+      );
       notify.success(item ? "Item updated." : "Item created.");
+      if (item && item.collectionId !== saved.collectionId) {
+        notify.success(
+          COLLECTION_COPY.moved(collection?.name ?? COLLECTION_COPY.unsorted),
+        );
+      }
       if (draft.tags.join(",") !== (item?.tags ?? []).join(","))
         notify.success("Tags updated.");
       permitLeave.current = true;
@@ -136,21 +156,54 @@ export function ItemForm({ item }: { item?: Item }) {
             id="item-collection"
             error={errors.collectionId?.message}
           >
-            <Select
-              id="item-collection"
-              {...fieldAccessibility(
-                "item-collection",
-                errors.collectionId?.message,
-              )}
-              {...register("collectionId")}
-            >
-              <option value="">{FORM_COPY.chooseCollection}</option>
-              {library.collections.map((collection) => (
-                <option key={collection.id} value={collection.id}>
-                  {collection.name}
-                </option>
-              ))}
-            </Select>
+            <div className="flex min-w-0 items-center gap-2">
+              <CollectionSelect
+                id="item-collection"
+                collections={library.collections}
+                aria-describedby={collectionHint}
+                {...(errors.collectionId &&
+                  fieldAccessibility(
+                    "item-collection",
+                    errors.collectionId.message,
+                  ))}
+                {...register("collectionId")}
+                value={collection?.id ?? ""}
+                disabled={moving}
+              />
+              <CollectionDialog
+                iconOnly
+                disabled={moving || isSubmitting}
+                onSaved={(saved) =>
+                  setValue("collectionId", saved.id, { shouldDirty: true })
+                }
+              />
+            </div>
+            {collectionHint && (
+              <p id={collectionHint} className="text-small text-muted">
+                {COLLECTION_COPY.noneYet}
+              </p>
+            )}
+            {item && (
+              <div>
+                <CollectionMove
+                  item={item}
+                  collections={library.collections}
+                  disabled={moving || isSubmitting}
+                  onMove={async (destination) => {
+                    setMoving(true);
+                    try {
+                      if (await moveItem(repository, item.id, destination)) {
+                        resetField("collectionId", {
+                          defaultValue: destination?.id ?? "",
+                        });
+                      }
+                    } finally {
+                      setMoving(false);
+                    }
+                  }}
+                />
+              </div>
+            )}
           </FormField>
           <FormField
             label={LIBRARY_COPY.tags}
@@ -190,7 +243,7 @@ export function ItemForm({ item }: { item?: Item }) {
                 label="Delete item"
                 title="Delete this item?"
                 description="You can undo this from the notification."
-                disabled={isSubmitting}
+                disabled={isSubmitting || moving}
                 onConfirm={async () => {
                   try {
                     await repository.remove(item.id);
@@ -208,7 +261,7 @@ export function ItemForm({ item }: { item?: Item }) {
                 }}
               />
             )}
-            <Button type="submit" disabled={isSubmitting}>
+            <Button type="submit" disabled={isSubmitting || moving}>
               {isSubmitting
                 ? FORM_COPY.saving
                 : item

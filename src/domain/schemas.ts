@@ -12,6 +12,7 @@ export const collectionSchema = z.object({
   id,
   name: z.string().trim().min(1).max(LIMITS.title),
 });
+export const collectionAssignmentSchema = id.or(z.literal(""));
 export const itemTypeSchema = z.enum(ITEM_TYPES);
 export const skillStatusSchema = z.enum(SKILL_STATUSES);
 export const httpUrlSchema = z
@@ -37,7 +38,7 @@ const content = z
 const base = z.object({
   title: z.string().trim().min(1, "Enter a title.").max(LIMITS.title),
   tags: z.array(name).max(LIMITS.tags),
-  collectionId: id.or(z.literal("")),
+  collectionId: collectionAssignmentSchema,
   description: z.string().trim().max(LIMITS.description),
 });
 

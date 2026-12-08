@@ -3,16 +3,20 @@
 import Link from "next/link";
 import { getItemExcerpt, getItemQualifier } from "@/domain/item-details";
 import { ITEM_REGISTRY, STATUS_LABELS } from "@/domain/registry";
-import type { Item, SkillStatus } from "@/domain/schemas";
+import type { Collection, Item, SkillStatus } from "@/domain/schemas";
 import { LIBRARY_COPY } from "@/lib/library-copy";
 import { ROUTES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { CopyButton, FavoriteButton } from "./item-actions";
+import { CollectionMove } from "./collection-move";
+import { Badge } from "@/components/ui/display";
 
 type ItemCardProps = {
   item: Item;
   onFavorite: (id: string) => Promise<void>;
   onUse?: (id: string) => void;
+  collections?: readonly Collection[];
+  onMove?: (destination: Collection | null) => void;
 };
 
 export function StatusBadge({ status }: { status: SkillStatus }) {
@@ -118,9 +122,16 @@ function CardDetails({ item, onUse }: Pick<ItemCardProps, "item" | "onUse">) {
   return null;
 }
 
-export function ItemCard({ item, onFavorite, onUse }: ItemCardProps) {
+export function ItemCard({
+  item,
+  onFavorite,
+  onUse,
+  collections = [],
+  onMove,
+}: ItemCardProps) {
   const definition = ITEM_REGISTRY[item.type];
   const qualifier = getItemQualifier(item);
+  const collection = collections.find(({ id }) => id === item.collectionId);
 
   return (
     <article
@@ -155,8 +166,21 @@ export function ItemCard({ item, onFavorite, onUse }: ItemCardProps) {
             favorite={item.favorite}
             onToggle={() => onFavorite(item.id)}
           />
+          {onMove && (
+            <CollectionMove
+              item={item}
+              collections={collections}
+              onMove={onMove}
+              cardMenu
+            />
+          )}
         </div>
       </div>
+      {collection && (
+        <Badge className="w-fit max-w-full px-2 py-0.5 wrap-anywhere">
+          {collection.name}
+        </Badge>
+      )}
       <CardDetails item={item} onUse={onUse} />
     </article>
   );

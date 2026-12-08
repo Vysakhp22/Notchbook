@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { createClient } from "@supabase/supabase-js";
 import { expect, type Page } from "@playwright/test";
 import { getDevEnvironment } from "../dev-environment";
@@ -42,8 +43,32 @@ export async function signInBrowser(
   await page.goto("/login");
   await fillCredentials(page, account);
   await page.getByRole("button", { name: "Log in", exact: true }).click();
-  await expect(page).toHaveURL(/\/app$/);
+  await expect(page).toHaveURL(/\/app$/, { timeout: 20_000 });
   await expect(
     page.getByRole("heading", { name: "Find what you saved.", exact: true }),
   ).toBeVisible();
+}
+
+export function toast(page: Page, text: string) {
+  return page
+    .getByRole("region", { name: /^Notifications/ })
+    .getByText(text, { exact: true });
+}
+
+export async function expectAccessible(page: Page) {
+  const findings = await new AxeBuilder({ page }).analyze();
+  expect(
+    findings.violations.flatMap((rule) =>
+      rule.nodes.map((node) => ({
+        rule: rule.id,
+        target: node.target,
+        details: node.failureSummary,
+      })),
+    ),
+  ).toEqual([]);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
 }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { ROUTES } from "@/lib/constants";
+import { selectUnsortedItems } from "@/lib/item-repository";
 import { AddItemButton } from "./add-item-button";
 import { Logo } from "./branding";
 import { MobileNavDrawer } from "./mobile-nav-drawer";
@@ -22,12 +23,22 @@ export function LibraryFrame({
   const path = usePathname();
   const { library } = useLibrary();
   const openSearch = useOpenSearch();
+  const collectionCounts = new Map<string, number>();
+  for (const { collectionId } of library.items) {
+    if (collectionId)
+      collectionCounts.set(
+        collectionId,
+        (collectionCounts.get(collectionId) ?? 0) + 1,
+      );
+  }
   const nav = {
     signedIn: true,
     path,
     view,
     collections: library.collections,
     tags: library.tags,
+    collectionCounts,
+    unsortedCount: selectUnsortedItems(library).length,
   };
 
   return (

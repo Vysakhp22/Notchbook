@@ -12,7 +12,14 @@ const expiredCodes = new Set([
 ]);
 
 export const notify = {
-  success(message: string, undo?: () => Promise<void>) {
+  success(
+    message: string,
+    undo?: () => Promise<void>,
+    undoMessages = {
+      success: "Item restored.",
+      error: "Could not restore the item. Try again.",
+    },
+  ) {
     toast.success(
       message,
       undo
@@ -21,12 +28,9 @@ export const notify = {
               label: "Undo",
               onClick: () =>
                 void undo().then(
-                  () => toast.success("Item restored."),
+                  () => toast.success(undoMessages.success),
                   (error: unknown) => {
-                    notify.error(
-                      "Could not restore the item. Try again.",
-                      error,
-                    );
+                    notify.error(undoMessages.error, error);
                   },
                 ),
             },

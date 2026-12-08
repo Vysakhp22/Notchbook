@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/fields";
 import { notify } from "@/lib/notify";
 import { ItemCard } from "./item-card";
-import { useRepository } from "./repository-provider";
+import { moveItem } from "./collection-move";
+import { useLibrary } from "./repository-provider";
 
 const pageSize = 24;
 
@@ -21,7 +22,7 @@ export function LibraryGrid({
   title: string;
   viewAll?: string;
 }) {
-  const repository = useRepository();
+  const { library, repository } = useLibrary();
   const [count, setCount] = useState(pageSize);
   const [sort, setSort] = useState<"recent" | "title">("recent");
   const ordered = [...items].sort((left, right) =>
@@ -64,6 +65,10 @@ export function LibraryGrid({
           <li key={item.id} className="min-w-0">
             <ItemCard
               item={item}
+              collections={library.collections}
+              onMove={(destination) =>
+                void moveItem(repository, item.id, destination)
+              }
               onFavorite={async (id) => {
                 try {
                   const favorite = await repository.toggleFavorite(id);

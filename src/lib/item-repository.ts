@@ -2,6 +2,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   itemDraftSchema,
   collectionSchema,
+  collectionAssignmentSchema,
+  type Collection,
   type Item,
   type ItemDraft,
 } from "@/domain/schemas";
@@ -20,12 +22,17 @@ export interface ItemRepository {
   getServerSnapshot(): ItemSnapshot;
   search(options: SearchOptions): Promise<readonly Item[]>;
   save(draft: ItemDraft, id?: string): Promise<Item>;
+  moveToCollection(id: string, collectionId: string): Promise<void>;
   toggleFavorite(id: string): Promise<boolean>;
   markUsed(id: string): Promise<void>;
   remove(id: string): Promise<void>;
   restore(id: string): Promise<void>;
-  saveCollection(name: string, id?: string): Promise<void>;
-  removeCollection(id: string): Promise<void>;
+  saveCollection(name: string, id?: string): Promise<Collection>;
+  removeCollection(id: string): Promise<() => Promise<void>>;
+}
+
+export function selectUnsortedItems({ items }: ItemSnapshot) {
+  return items.filter((item) => !item.collectionId);
 }
 
 export function createItemRepository(
@@ -36,6 +43,7 @@ export function createItemRepository(
   const listeners = new Set<Listener>();
   const removed = new Map<string, Item>();
   const favoritesInFlight = new Set<string>();
+  const movesInFlight = new Set<string>();
   let snapshot = initial;
 
   function publish(next: ItemSnapshot) {
@@ -50,6 +58,14 @@ export function createItemRepository(
         previous.id === item.id ? item : previous,
       ),
     });
+  }
+
+  function publishCollection(collection: Collection) {
+    const collections = [
+      ...snapshot.collections.filter((entry) => entry.id !== collection.id),
+      collection,
+    ].sort((a, b) => a.name.localeCompare(b.name));
+    publish({ ...snapshot, collections });
   }
 
   function publishItems(items: readonly Item[]) {
@@ -126,6 +142,42 @@ export function createItemRepository(
       ]);
       return item;
     },
+    async moveToCollection(id, collectionId) {
+      const target = collectionAssignmentSchema.parse(collectionId);
+      const previous = snapshot.items.find((item) => item.id === id);
+      if (
+        !previous ||
+        movesInFlight.has(id) ||
+        (target && !snapshot.collections.some((entry) => entry.id === target))
+      ) {
+        throw new Error("Cannot move this item.");
+      }
+      if (target === previous.collectionId) return;
+      movesInFlight.add(id);
+      const updatedAt = new Date().toISOString();
+      replace({ ...previous, collectionId: target, updatedAt });
+      try {
+        await update(id, {
+          collection_id: target || null,
+          updated_at: updatedAt,
+        });
+      } catch (error) {
+        const current = snapshot.items.find((item) => item.id === id);
+        if (current?.updatedAt === updatedAt) {
+          const original = snapshot.collections.find(
+            (entry) => entry.id === previous.collectionId,
+          );
+          replace({
+            ...current,
+            collectionId: original?.id ?? "",
+            updatedAt: previous.updatedAt,
+          });
+        }
+        throw error;
+      } finally {
+        movesInFlight.delete(id);
+      }
+    },
     async toggleFavorite(id) {
       const previous = snapshot.items.find((item) => item.id === id);
       if (!previous || favoritesInFlight.has(id))
@@ -168,28 +220,39 @@ export function createItemRepository(
     },
     async saveCollection(name, id) {
       const value = collectionSchema.shape.name.parse(name);
+      if (
+        snapshot.collections.some(
+          (entry) =>
+            entry.id !== id && entry.name.toLowerCase() === value.toLowerCase(),
+        )
+      ) {
+        throw Object.assign(new Error("Duplicate collection name."), {
+          code: "23505",
+        });
+      }
       const table = getClient().from("collections");
       const query = id
-        ? table.update({ name: value }).eq("id", id)
+        ? table.update({ name: value }).eq("id", id).eq("owner_id", ownerId)
         : table.insert({ name: value });
       const { data, error } = await query.select("id, name").single();
       checkDatabase(error);
       const collection = collectionSchema.parse(data);
-      const collections = [
-        ...snapshot.collections.filter((entry) => entry.id !== collection.id),
-        collection,
-      ].sort((a, b) => a.name.localeCompare(b.name));
-      publish({ ...snapshot, collections });
+      publishCollection(collection);
+      return collection;
     },
     async removeCollection(id) {
-      const { error } = await getClient()
+      const { data, error } = await getClient()
         .from("collections")
         .delete()
         .eq("owner_id", ownerId)
         .eq("id", id)
-        .select("id")
+        .select("id, name")
         .single();
       checkDatabase(error);
+      const collection = collectionSchema.parse(data);
+      const affected = snapshot.items.filter(
+        (item) => item.collectionId === id,
+      );
       publish({
         ...snapshot,
         collections: snapshot.collections.filter((entry) => entry.id !== id),
@@ -197,6 +260,37 @@ export function createItemRepository(
           item.collectionId === id ? { ...item, collectionId: "" } : item,
         ),
       });
+      return async () => {
+        const client = getClient();
+        const { error } = await client
+          .from("collections")
+          .insert({ ...collection, owner_id: ownerId });
+        checkDatabase(error);
+        publishCollection(collection);
+
+        // Restore items that have not moved elsewhere since the deletion.
+        for (const item of affected) {
+          // The library uses millisecond timestamps, while Postgres keeps microseconds.
+          const nextMillisecond = new Date(
+            Date.parse(item.updatedAt) + 1,
+          ).toISOString();
+          const { data, error } = await client
+            .from("items")
+            .update({ collection_id: id })
+            .eq("owner_id", ownerId)
+            .eq("id", item.id)
+            .gte("updated_at", item.updatedAt)
+            .lt("updated_at", nextMillisecond)
+            .is("collection_id", null)
+            .select("id")
+            .maybeSingle();
+          checkDatabase(error);
+          const current = snapshot.items.find((entry) => entry.id === item.id);
+          if (data && current && !current.collectionId) {
+            replace({ ...current, collectionId: id });
+          }
+        }
+      };
     },
   };
 }

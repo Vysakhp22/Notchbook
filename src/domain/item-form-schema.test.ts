@@ -29,3 +29,18 @@ it("requires the fields for the current item type", () => {
     itemFormSchema.parse({ ...raw, url: "https://example.com" }),
   ).not.toHaveProperty("content");
 });
+
+it.each(["command", "snippet", "note", "link", "skill"] as const)(
+  "accepts %s with no collection",
+  (type) => {
+    const draft = itemFormSchema.parse({
+      ...getFormValues(),
+      type,
+      title: "Example",
+      content: "Example text",
+      language: "TypeScript",
+      url: "https://example.com/",
+    });
+    expect(draft.collectionId).toBe("");
+  },
+);

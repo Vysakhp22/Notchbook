@@ -2,6 +2,7 @@ import {
   ChevronDown,
   Clock3,
   Folder,
+  Inbox,
   LayoutGrid,
   Settings,
   Star,
@@ -15,7 +16,7 @@ import { ThemeToggle } from "@/components/theme";
 import { Badge } from "@/components/ui/display";
 import type { Collection, Tag } from "@/domain/schemas";
 import { LABELS, ROUTES } from "@/lib/constants";
-import { LIBRARY_COPY } from "@/lib/library-copy";
+import { COLLECTION_COPY, LIBRARY_COPY } from "@/lib/library-copy";
 import { cn } from "@/lib/utils";
 import { AddItemButton } from "./add-item-button";
 import { Logo } from "./branding";
@@ -27,6 +28,8 @@ export type SidebarProps = {
   view?: string;
   collections: readonly Collection[];
   tags: readonly Tag[];
+  collectionCounts?: ReadonlyMap<string, number>;
+  unsortedCount?: number;
   onNavigate?: () => void;
 };
 
@@ -75,12 +78,14 @@ function NavLink({
   label,
   icon: Icon,
   active,
+  count,
   onNavigate,
 }: {
   href: string;
   label: string;
   icon: LucideIcon;
   active: boolean;
+  count?: number;
   onNavigate?: () => void;
 }) {
   return (
@@ -88,6 +93,7 @@ function NavLink({
       prefetch={false}
       href={href}
       aria-current={active ? "page" : undefined}
+      aria-label={count === undefined ? undefined : `${label} ${count}`}
       onNavigate={onNavigate}
       title={label}
       className="group flex min-h-10 min-w-0 items-start gap-3 rounded-sm border border-transparent px-3 py-2 font-medium text-secondary hover:bg-raised hover:text-foreground aria-[current=page]:border-link/25 aria-[current=page]:bg-accent-soft aria-[current=page]:text-foreground"
@@ -97,6 +103,11 @@ function NavLink({
         className="mt-0.75 size-4 shrink-0 group-aria-[current=page]:text-link"
       />
       <span className="line-clamp-2 min-w-0 wrap-anywhere">{label}</span>
+      {count !== undefined && (
+        <span className="ml-auto shrink-0 text-small text-muted tabular-nums">
+          {` ${count}`}
+        </span>
+      )}
     </Link>
   );
 }
@@ -150,6 +161,8 @@ export function Sidebar({
   view,
   collections,
   tags,
+  collectionCounts,
+  unsortedCount,
   onNavigate,
 }: SidebarProps) {
   const primaryTags = tags.slice(0, primaryTagCount);
@@ -200,6 +213,14 @@ export function Sidebar({
               onNavigate={onNavigate}
             />
           ))}
+          <NavLink
+            href={ROUTES.unsorted}
+            label={COLLECTION_COPY.unsorted}
+            icon={Inbox}
+            active={path === ROUTES.unsorted}
+            count={unsortedCount}
+            onNavigate={onNavigate}
+          />
         </NavSection>
         <NavSection
           title={LIBRARY_COPY.collections}
@@ -207,7 +228,7 @@ export function Sidebar({
         >
           {!collections.length && (
             <p className="px-3 py-1 text-small text-muted">
-              No collections yet
+              {COLLECTION_COPY.noneYet}
             </p>
           )}
           {collections.map((collection) => {
@@ -219,6 +240,9 @@ export function Sidebar({
                 label={collection.name}
                 icon={Folder}
                 active={path === href}
+                count={
+                  collectionCounts && (collectionCounts.get(collection.id) ?? 0)
+                }
                 onNavigate={onNavigate}
               />
             );

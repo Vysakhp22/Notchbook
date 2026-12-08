@@ -17,6 +17,7 @@ export const ROUTES = {
   settings: "/app/settings",
   favorites: "/app?view=favorites",
   recent: "/app?view=recent",
+  unsorted: "/app/unsorted",
   edit: (id: string) => `/app/items/${encodeURIComponent(id)}/edit`,
   collection: (id: string) => `/app/collections/${encodeURIComponent(id)}`,
   tag: (tag: string) => `/app/tags/${encodeURIComponent(tag)}`,

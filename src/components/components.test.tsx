@@ -70,12 +70,17 @@ describe("shared controls", () => {
   it("exposes card state, edit links, and type-specific content", () => {
     const onFavorite = vi.fn();
     const { rerender } = render(
-      <ItemCard item={items[0]} onFavorite={onFavorite} />,
+      <ItemCard
+        item={items[0]}
+        onFavorite={onFavorite}
+        collections={collections}
+      />,
     );
     expect(screen.getByRole("link", { name: items[0].title })).toHaveAttribute(
       "href",
       "/app/items/restart-api/edit",
     );
+    expect(screen.getByText("DevOps")).toBeVisible();
     const favorite = screen.getByRole("button", { name: /favorite/i });
     expect(favorite).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(favorite);

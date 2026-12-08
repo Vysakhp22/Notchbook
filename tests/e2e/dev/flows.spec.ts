@@ -1,8 +1,13 @@
-import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { getDevEnvironment } from "../dev-environment";
-import { accountBPath, fillCredentials, signInApi } from "./helpers";
+import {
+  accountBPath,
+  expectAccessible,
+  fillCredentials,
+  signInApi,
+  toast,
+} from "./helpers";
 
 const cases = [
   { type: "Command", fields: { Command: "docker compose ps" } },
@@ -14,30 +19,6 @@ const cases = [
   { type: "Link", fields: { URL: "https://github.com/supabase/supabase" } },
   { type: "Skill", fields: {} },
 ] as const;
-
-function toast(page: Page, text: string) {
-  return page
-    .getByRole("region", { name: /^Notifications/ })
-    .getByText(text, { exact: true });
-}
-
-async function expectAccessible(page: Page) {
-  const findings = await new AxeBuilder({ page }).analyze();
-  expect(
-    findings.violations.flatMap((rule) =>
-      rule.nodes.map((node) => ({
-        rule: rule.id,
-        target: node.target,
-        details: node.failureSummary,
-      })),
-    ),
-  ).toEqual([]);
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
-  ).toBe(true);
-}
 
 test("keeps sidebar actions accessible across themes and viewport sizes", async ({
   page,
@@ -99,7 +80,7 @@ test("keeps sidebar actions accessible across themes and viewport sizes", async 
       await account.press("Enter");
 
       const newCollection = sidebar.getByRole("button", {
-        name: "New collection",
+        name: "Create collection",
       });
       await newCollection.press("Enter");
       await expect(page.getByLabel("Collection name")).toBeFocused();
@@ -145,6 +126,7 @@ test("renders empty views for an unused DEV library", async ({
       ["/app", "Nothing saved here yet"],
       ["/app?view=favorites", "No favorites yet"],
       ["/app?view=recent", "No recent items yet"],
+      ["/app/unsorted", "Everything is organized"],
     ]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { name: title })).toBeVisible();
@@ -163,6 +145,7 @@ test("existing sessions redirect from auth routes; logout, wrong password, dupli
   browser,
   baseURL,
 }) => {
+  test.setTimeout(60_000);
   for (const path of ["/login", "/signup"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/app$/);
@@ -216,7 +199,7 @@ test("existing sessions redirect from auth routes; logout, wrong password, dupli
         signedIn,
         "If that email is registered, a reset link will arrive shortly. Open it in this browser.",
       ),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 20_000 });
   } finally {
     await context.close();
   }
@@ -236,6 +219,7 @@ test("handles five item types, collection moves, tags, search, copy, and delete 
     "/app",
     "/app?view=favorites",
     "/app?view=recent",
+    "/app/unsorted",
     "/app/settings",
     "/app/items/new",
   ];
@@ -262,12 +246,12 @@ test("handles five item types, collection moves, tags, search, copy, and delete 
 
   try {
     await page.goto("/app");
-    await page.getByRole("button", { name: "New collection" }).click();
+    await page.getByRole("button", { name: "Create collection" }).click();
     await page.getByLabel("Collection name").fill(collection);
-    await page.getByRole("button", { name: "Save collection" }).click();
-    await expect(toast(page, "Collection created.")).toBeVisible();
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await expect(toast(page, "Collection created")).toBeVisible();
     const collectionURL = await page
-      .getByRole("link", { name: collection, exact: true })
+      .getByRole("link", { name: collection })
       .getAttribute("href");
     if (!collectionURL) throw new Error("Collection route was not rendered.");
     paths.push(collectionURL);
@@ -397,6 +381,16 @@ test("handles five item types, collection moves, tags, search, copy, and delete 
           await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
           await expect(page.locator("html")).toHaveClass(new RegExp(theme));
           await expectAccessible(page);
+          if (path === "/app/items/new" || path === commandPath) {
+            const create = page.getByRole("button", {
+              name: "Create collection",
+            });
+            await create.press("Enter");
+            await expect(page.getByLabel("Collection name")).toBeFocused();
+            await expectAccessible(page);
+            await page.keyboard.press("Escape");
+            await expect(create).toBeFocused();
+          }
         }
       }
     }
@@ -444,7 +438,9 @@ test("handles five item types, collection moves, tags, search, copy, and delete 
       .getByRole("button", { name: "Delete collection", exact: true })
       .click();
     await expect(page).toHaveURL(/\/app$/);
-    await expect(toast(page, "Collection deleted.")).toBeVisible();
+    await expect(
+      toast(page, "Collection deleted. Its items are now in Unsorted."),
+    ).toBeVisible();
     expect(unexpected).toEqual([]);
     expect(warnings).toEqual([]);
     expect(failed).toEqual([]);

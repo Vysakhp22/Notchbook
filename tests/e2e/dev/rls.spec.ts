@@ -11,6 +11,7 @@ test("B cannot read, edit, or delete A’s records in any library table", async 
   expect(ownerId === ownerB).toBe(false);
   const marker = `e2e-rls-${randomUUID().slice(0, 12)}`;
   const itemId = randomUUID();
+  const itemBId = randomUUID();
   const collectionId = randomUUID();
   const tagId = randomUUID();
   const fixtures = [
@@ -105,6 +106,36 @@ test("B cannot read, edit, or delete A’s records in any library table", async 
       expect(own.data?.length, table).toBe(1);
     }
 
+    const moveA = await b
+      .from("items")
+      .update({ collection_id: null })
+      .eq("id", itemId)
+      .select("id");
+    expect(moveA.error).toBeNull();
+    expect(moveA.data).toEqual([]);
+    const itemA = await a
+      .from("items")
+      .select("collection_id")
+      .eq("id", itemId)
+      .single();
+    expect(itemA.error).toBeNull();
+    expect(itemA.data?.collection_id).toBe(collectionId);
+
+    const insertB = await b.from("items").insert({
+      id: itemBId,
+      owner_id: ownerB,
+      type: "note",
+      title: marker,
+      content: "Account B's isolated note",
+    });
+    expect(insertB.error).toBeNull();
+    const moveB = await b
+      .from("items")
+      .update({ collection_id: collectionId })
+      .eq("owner_id", ownerB)
+      .eq("id", itemBId);
+    expect(moveB.error?.code).toBe("23503");
+
     const context = await browser.newContext({
       baseURL,
       storageState: accountBPath,
@@ -126,6 +157,12 @@ test("B cannot read, edit, or delete A’s records in any library table", async 
       await context.close();
     }
   } finally {
+    const cleanupB = await b
+      .from("items")
+      .delete()
+      .eq("owner_id", ownerB)
+      .eq("id", itemBId);
+    expect(cleanupB.error).toBeNull();
     for (const { table, key, id } of fixtures) {
       const result = await a
         .from(table)
