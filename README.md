@@ -2,7 +2,13 @@
 
 **Find what you saved.**
 
+Live app: https://notchbook.vercel.app/
+
 Notchbook stores commands, snippets, notes, links, and skills in a private Supabase library. Each account has its own items, collections, tags, favorites, and recently used items.
+
+## Features
+
+- Collections are optional. Find items without a collection in Unsorted.
 
 ## Run locally
 
